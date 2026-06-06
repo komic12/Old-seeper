@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lakeside Car Hire Kisumu - Premium Car Rental 24/7</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0a2540;
+            --accent: #00d4aa;
+            --whatsapp: #25D366;
+            --light: #f6f9fc;
+            --text: #1a1f36;
+            --gray: #6b7c93;
+            --border: #e3e8ee;
+            --shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+            --shadow-lg: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+        }
+        * {margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;}
+        body {line-height: 1.6; color: var(--text); background: white; -webkit-font-smoothing: antialiased;}
+        .container {max-width: 1200px; margin: 0 auto; padding: 0 20px;}
+        
+        /* Header */
+        header {background: linear-gradient(135deg, var(--primary) 0%, #1e3a5f 100%); color: white; padding: 80px 0 60px; position: relative; overflow: hidden;}
+        header::before {content: ''; position: absolute; top: 0; right: -50%; width: 100%; height: 100%; background: radial-gradient(circle, rgba(0,212,170,0.1) 0%, transparent 70%); pointer-events: none;}
+        header h1 {font-size: 2.5rem; font-weight: 800; margin-bottom: 12px; line-height: 1.2;}
+        header p {opacity: .9; font-size: 1.1rem; max-width: 600px; margin: 0 auto 28px;}
+        .cta-btns {display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;}
+        .btn {padding: 14px 28px; border: none; border-radius: 12px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s; font-size: 1rem;}
+        .btn-whatsapp {background: var(--whatsapp); color: white; box-shadow: var(--shadow);}
+        .btn-whatsapp:hover {transform: translateY(-2px); box-shadow: var(--shadow-lg);}
+        .btn-call {background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.3); backdrop-filter: blur(10px);}
+        .btn-call:hover {background: rgba(255,255,255,0.25);}
+        
+        /* Sections */
+        .section {padding: 80px 0;}
+        .section-light {background: var(--light);}
+        h2 {text-align: center; margin-bottom: 48px; color: var(--primary); font-size: 2rem; font-weight: 800;}
+        .subtitle {text-align: center; color: var(--gray); margin: -32px auto 48px; max-width: 600px;}
+        
+        /* Features */
+        .features {display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 32px;}
+        .feature {text-align: center; padding: 32px 24px; background: white; border-radius: 16px; border: 1px solid var(--border); transition: all 0.2s;}
+        .feature:hover {transform: translateY(-4px); box-shadow: var(--shadow-lg);}
+        .feature-icon {font-size: 2.5rem; margin-bottom: 16px; display: inline-block; background: var(--light); width: 64px; height: 64px; border-radius: 16px; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;}
+        .feature h3 {margin-bottom: 8px; font-size: 1.1rem; font-weight: 700;}
+        .feature p {color: var(--gray); font-size: 0.95rem;}
+        
+        /* Cars */
+        .cars {display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 32px;}
+        .car-card {background: white; border-radius: 20px; overflow: hidden; box-shadow: var(--shadow); border: 1px solid var(--border); transition: all 0.3s;}
+        .car-card:hover {transform: translateY(-6px); box-shadow: var(--shadow-lg);}
+        .car-card img {width: 100%; height: 220px; object-fit: cover;}
+        .car-info {padding: 24px;}
+        .car-info h3 {margin-bottom: 8px; color: var(--primary); font-size: 1.3rem; font-weight: 700;}
+        .car-meta {font-size: 0.9rem; color: var(--gray); margin-bottom: 12px; display: flex; gap: 12px; flex-wrap: wrap;}
+        .badge {background: var(--light); padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 500;}
+        .car-price {font-size: 1.5rem; font-weight: 800; color: var(--primary); margin: 16px 0 8px;}
+        .car-price span {font-size: 0.9rem; font-weight: 500; color: var(--gray);}
+        .order-btn {width: 100%; background: var(--primary); color: white; padding: 14px; border: none; border-radius: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; font-size: 1rem;}
+        .order-btn:hover {background: #1e3a5f; transform: translateY(-1px);}
+        
+        /* Steps */
+        .steps {display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 40px; text-align: center;}
+        .step-num {width: 48px; height: 48px; background: linear-gradient(135deg, var(--accent) 0%, #00b894 100%); color: white; border-radius: 14px; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; font-weight: 800; font-size: 1.2rem;}
+        .step h3 {margin-bottom: 8px; font-weight: 700;}
+        .step p {color: var(--gray);}
+        
+        /* Reviews */
+        .reviews {display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px;}
+        .review {background: white; padding: 28px; border-radius: 16px; border: 1px solid var(--border); position: relative;}
+        .review::before {content: '"'; position: absolute; top: 12px; left: 16px; font-size: 3rem; color: var(--accent); opacity: 0.3; font-family: serif;}
+        .review p {margin-bottom: 12px; position: relative; z-index: 1;}
+        .review strong {color: var(--primary); font-weight: 600;}
+        
+        /* Footer */
+        footer {background: var(--primary); color: white; padding: 60px 0 32px;}
+        footer h3 {margin-bottom: 16px; font-size: 1.4rem;}
+        footer p {opacity: 0.9; margin-bottom: 8px;}
+        footer a {color: var(--accent); text-decoration: none;}
+        .footer-note {margin-top: 40px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 0.9rem; opacity: 0.7; text-align: center;}
+        
+        /* Modal */
+        .modal {display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(10,37,64,0.7); z-index: 1000; overflow-y: auto; backdrop-filter: blur(4px);}
+        .modal-content {background: white; max-width: 560px; margin: 40px auto; padding: 32px; border-radius: 20px; position: relative; box-shadow: var(--shadow-lg);}
+        .close {position: absolute; top: 16px; right: 20px; font-size: 32px; cursor: pointer; color: var(--gray); line-height: 1;}
+        .modal h2 {text-align: left; margin-bottom: 24px; font-size: 1.5rem;}
+        .form-row {display: grid; grid-template-columns: 1fr 1fr; gap: 16px;}
+        .form-group {margin-bottom: 20px;}
+        .form-group label {display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.9rem; color: var(--primary);}
+        .form-group input, .form-group select, .form-group textarea {width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; font-size: 1rem; transition: all 0.2s;}
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,212,170,0.1);}
+        .radio-group {display: flex; gap: 12px; margin-top: 8px;}
+        .radio-option {flex: 1; border: 1px solid var(--border); border-radius: 10px; padding: 12px; cursor: pointer; text-align: center; transition: all 0.2s;}
+        .radio-option input {display: none;}
+        .radio-option.active {border-color: var(--accent); background: rgba(0,212,170,0.05);}
+        .map-btn {background: var(--light); border: 1px solid var(--border); padding: 10px 14px; border-radius: 10px; cursor: pointer; font-size: 0.9rem; margin-top: 8px; width: 100%;}
+        .price-summary {background: var(--light); padding: 16px; border-radius: 12px; margin: 20px 0; border: 1px solid var(--border);}
+        .price-row {display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.95rem;}
+        .price-total {display: flex; justify-content: space-between; font-weight: 800; font-size: 1.1rem; color: var(--primary); padding-top: 8px; border-top: 1px solid var(--border);}
+        .submit-btn {width: 100%; background: var(--whatsapp); color: white; padding: 16px; border: none; border-radius: 12px; font-weight: 700; font-size: 1.05rem; cursor: pointer; transition: all 0.2s;}
+        .submit-btn:hover {transform: translateY(-2px); box-shadow: var(--shadow);}
+        
+        @media (max-width: 640px) {
+            header {padding: 60px 0 40px;}
+            header h1 {font-size: 1.8rem;}
+            .section {padding: 60px 0;}
+            .form-row {grid-template-columns: 1fr;}
+            .modal-content {margin: 20px; padding: 24px;}
+            .radio-group {flex-direction: column;}
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Kisumu Car Hire – Premium Cars, Zero Hassle</h1>
+            <p>Self-drive or chauffeur. Prado, Noah, Fielder, V8. From KSh 4,000/day. Free airport pickup at KSM, 24/7 support.</p>
+            <div class="cta-btns">
+                <a href="https://wa.me/254111528563?text=Hi%20Lakeside%20Car%20Hire,%20I%20need%20a%20car%20in%20Kisumu" class="btn btn-whatsapp">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+                    WhatsApp Us
+                </a>
+                <a href="tel:+254111528563" class="btn btn-call">Call 0111 528 563</a>
+            </div>
+        </div>
+    </header>
+
+    <section class="section">
+        <div class="container">
+            <h2>Why Clients Choose Us</h2>
+            <div class="features">
+                <div class="feature">
+                    <div class="feature-icon">🚗</div>
+                    <h3>No Deposit for Locals</h3>
+                    <p>Kisumu ID + KRA PIN only. We trust our people.</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">⏰</div>
+                    <h3>24/7 Airport Pickup</h3>
+                    <p>Land at KSM at 2am? We’ll be there. Free delivery in CBD.</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">📝</div>
+                    <h3>5-Min Paperwork</h3>
+                    <p>DL, ID, agreement. Drive off same day.</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">🛠️</div>
+                    <h3>Full Insurance</h3>
+                    <p>All cars serviced monthly. Tracker + comprehensive cover.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section section-light">
+        <div class="container">
+            <h2>Our Fleet</h2>
+            <p class="subtitle">Transparent pricing. No hidden fees. All rates per 24hrs.</p>
+            <div class="cars" id="carList"></div>
+            <p style="text-align:center; margin-top:24px; font-size:0.9rem; color:var(--gray);">*With driver: +KSh 2,000/day. Fuel not included. Out of Kisumu: +KSh 50/km*</p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <h2>Book in 3 Easy Steps</h2>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-num">1</div>
+                    <h3>Pick Car & Dates</h3>
+                    <p>Click “Book Now” and fill your details. Price calculates instantly.</p>
+                </div>
+                <div class="step">
+                    <div class="step-num">2</div>
+                    <h3>Confirm on WhatsApp</h3>
+                    <p>We reply in 2 mins to confirm availability + M-Pesa details.</p>
+                </div>
+                <div class="step">
+                    <div class="step-num">3</div>
+                    <h3>Drive Off</h3>
+                    <p>Collect at Tom Mboya office or we deliver to KSM/your pin.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section section-light">
+        <div class="container">
+            <h2>What Clients Say</h2>
+            <div class="reviews">
+                <div class="review">
+                    <p>Got a Noah for my ruracio in Sori. Car was clean, no breakdown. Will use again.</p>
+                    <strong>— James O., Milimani</strong>
+                </div>
+                <div class="review">
+                    <p>Picked me at KSM at midnight. Professional driver. Asante.</p>
+                    <strong>— Sarah W., UK</strong>
+                </div>
+                <div class="review">
+                    <p>Best rates in Kisumu. No hidden charges like Nairobi companies.</p>
+                    <strong>— Brian K., Lolwe</strong>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <h3>Lakeside Car Hire Kisumu</h3>
+            <p>📍 Tom Mboya Estate, Near Tumaini Supermarket</p>
+            <p>📞 <a href="tel:+254111528563">0111 528 563</a> | 📧 <a href="mailto:lakesidecarhire.kisumu@gmail.com">lakesidecarhire.kisumu@gmail.com</a></p>
+            <p>🕒 6am – 10pm daily, 24/7 airport pickup</p>
+            <div class="footer-note">Website by KOMIC SOLUTIONS | © 2026 Lakeside Car Hire</div>
+        </div>
+    </footer>
+
+    <!-- Order Modal -->
+    <div id="orderModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2>Book <span id="modalCarName"></span></h2>
+            <form id="orderForm">
+                <input type="hidden" id="carName">
+                <input type="hidden" id="carPrice">
+                
+                <div class="form-group">
+                    <label>Full Name *</label>
+                    <input type="text" id="fullName" required>
+                </div>
+                <div class="form-group">
+                    <label>Phone Number *</label>
+                    <input type="tel" id="phone" placeholder="07XX XXX XXX" required>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Pickup Date *</label>
+                        <input type="date" id="pickupDate" required onchange="calcPrice()">
+                    </div>
+                    <div class="form-group">
+                        <label>Pickup Time *</label>
+                        <input type="time" id="pickupTime" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Return Date *</label>
+                        <input type="date" id="returnDate" required onchange="calcPrice()">
+                    </div>
+                    <div class="form-group">
+                        <label>Return Time *</label>
+                        <input type="time" id="returnTime" required onchange="calcPrice()">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Driver Option</label>
+                    <div class="radio-group">
+                        <div class="radio-option active" onclick="selectDriver(this, 'self')">
+                            <input type="radio" name="driver" value="Self Drive" checked>
+                            <strong>Self Drive</strong><br><small>Save KSh 2,000/day</small>
+                        </div>
+                        <div class="radio-option" onclick="selectDriver(this, 'driver')">
+                            <input type="radio" name="driver" value="With Driver">
+                            <strong>With Driver</strong><br><small>+KSh 2,000/day</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Pickup Point *</label>
+                    <select id="pickupType" onchange="toggleMapBtn()" required>
+                        <option value="">Select pickup point</option>
+                        <option value="Office - Tom Mboya Estate">Our Office - Tom Mboya Estate</option>
+                        <option value="Kisumu Airport KSM">Kisumu Airport KSM - Free</option>
+                        <option value="Custom Location">Custom Location - Pin on Map</option>
+                    </select>
+                    <button type="button" id="mapBtn" class="map-btn" style="display:none;" onclick="openMap()">📍 Open Google Maps to Pin & Copy Link</button>
+                    <input type="text" id="customLocation" placeholder="Paste Google Maps link here" style="display:none; margin-top:8px;">
+                </div>
+
+                <div class="form-group">
+                    <label>Notes</label>
+                    <textarea id="notes" rows="2" placeholder="Flight number, special requests..."></textarea>
+                </div>
+
+                <div class="price-summary" id="priceSummary" style="display:none;">
+                    <div class="price-row"><span>Car hire (<span id="dayCount">0</span> days)</span><span>KSh <span id="carTotal">0</span></span></div>
+                    <div class="price-row" id="driverRow" style="display:none;"><span>Driver fee</span><span>KSh <span id="driverTotal">0</span></span></div>
+                    <div class="price-total"><span>Estimated Total</span><span>KSh <span id="grandTotal">0</span></span></div>
+                </div>
+
+                <button type="submit" class="submit-btn">Send Booking to WhatsApp</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const cars = [
+            {name: "Toyota Fielder", seats: 5, price: 4000, week: 25000, img: "https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?w=600&h=400&fit=crop", use: "City errands, Uber"},
+            {name: "Toyota Noah/Voxy", seats: 7, price: 6500, week: 40000, img: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=600&h=400&fit=crop", use: "Family, Sori trips"},
+            {name: "Toyota Prado TX", seats: 7, price: 12000, week: 75000, img: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=600&h=400&fit=crop", use: "NGO, weddings, VIP"},
+            {name: "Land Cruiser V8", seats: 7, price: 18000, week: 115000, img: "https://images.unsplash.com/photo-1583121274602-3e2820c69888?w=600&h=400&fit=crop", use: "VIP, gov’t, tours"},
+            {name: "Van Hiace 14-seater", seats: 14, price: 9000, week: 58000, img: "https://images.unsplash.com/photo-1570125909517-53cb21c89ff2?w=600&h=400&fit=crop", use: "Chamas, airport groups"}
+        ];
+
+        const carList = document.getElementById('carList');
+        cars.forEach(car => {
+            carList.innerHTML += `
+                <div class="car-card">
+                    <img src="${car.img}" alt="${car.name}">
+                    <div class="car-info">
+                        <h3>${car.name}</h3>
+                        <div class="car-meta">
+                            <span class="badge">${car.seats} Seater</span>
+                            <span class="badge">${car.use}</span>
+                        </div>
+                        <div class="car-price">KSh ${car.price.toLocaleString()} <span>/ day</span></div>
+                        <div class="car-meta">KSh ${car.week.toLocaleString()} / week</div>
+                        <button class="order-btn" onclick="openModal('${car.name}', ${car.price})">Book Now</button>
+                    </div>
+                </div>
+            `;
+        });
+
+        function openModal(carName, carPrice) {
+            document.getElementById('modalCarName').innerText = carName;
+            document.getElementById('carName').value = carName;
+            document.getElementById('carPrice').value = carPrice;
+            document.getElementById('orderModal').style.display = 'block';
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('pickupDate').min = today;
+            document.getElementById('returnDate').min = today;
+            document.getElementById('pickupDate').value = today;
+            document.getElementById('returnDate').value = today;
+            document.getElementById('pickupTime').value = '09:00';
+            document.getElementById('returnTime').value = '09:00';
+            calcPrice();
+        }
+
+        function closeModal() {
+            document.getElementById('orderModal').style.display = 'none';
+            document.getElementById('orderForm').reset();
+            document.getElementById('mapBtn').style.display = 'none';
+            document.getElementById('customLocation').style.display = 'none';
+            document.getElementById('priceSummary').style.display = 'none';
+            document.querySelectorAll('.radio-option').forEach((el, i) => {
+                el.classList.toggle('active', i === 0);
+            });
+        }
+
+        function selectDriver(el, type) {
+            document.querySelectorAll('.radio-option').forEach(opt => opt.classList.remove('active'));
+            el.classList.add('active');
+            el.querySelector('input').checked = true;
+            calcPrice();
+        }
+
+        function toggleMapBtn() {
+            const type = document.getElementById('pickupType').value;
+            document.getElementById('mapBtn').style.display = type === 'Custom Location' ? 'block' : 'none';
+            document.getElementById('customLocation').style.display = type === 'Custom Location' ? 'block' : 'none';
+        }
+
+        function openMap() {
+            window.open('https://www.google.com/maps', '_blank');
+            alert('1. Pin your exact location\n2. Click "Share" → "Copy link"\n3. Paste link below');
+        }
+
+        function calcPrice() {
+            const carPrice = parseInt(document.getElementById('carPrice').value) || 0;
+            const pickupDate = document.getElementById('pickupDate').value;
+            const returnDate = document.getElementById('returnDate').value;
+            const pickupTime = document.getElementById('pickupTime').value;
+            const returnTime = document.getElementById('returnTime').value;
+            const withDriver = document.querySelector('input[name="driver"]:checked').value.includes('Driver');
+            
+            if (!pickupDate || !returnDate || !pickupTime || !returnTime) return;
+            
+            const start = new Date(`${pickupDate}T${pickupTime}`);
+            const end = new Date(`${returnDate}T${returnTime}`);
+            const diffMs = end - start;
+            const days = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+            
+            if (days < 1) {
+                document.getElementById('priceSummary').style.display = 'none';
+                return;
+            }
+            
+            const carTotal = carPrice * days;
+            const driverTotal = withDriver ? 2000 * days : 0;
+            const grandTotal = carTotal + driverTotal;
+            
+            document.getElementById('dayCount').innerText = days;
+            document.getElementById('carTotal').innerText = carTotal.toLocaleString();
+            document.getElementById('driverTotal').innerText = driverTotal.toLocaleString();
+            document.getElementById('grandTotal').innerText = grandTotal.toLocaleString();
+            document.getElementById('driverRow').style.display = withDriver ? 'flex' : 'none';
+            document.getElementById('priceSummary').style.display = 'block';
+        }
+
+        document.getElementById('orderForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const carName = document.getElementById('carName').value;
+            const fullName = document.getElementById('fullName').value;
+            const phone = document.getElementById('phone').value;
+            const pickupDate = document.getElementById('pickupDate').value;
+            const pickupTime = document.getElementById('pickupTime').value;
+            const returnDate = document.getElementById('returnDate').value;
+            const returnTime = document.getElementById('returnTime').value;
+            const driver = document.querySelector('input[name="driver"]:checked').value;
+            const pickupType = document.getElementById('pickupType').value;
+            const customLocation = document.getElementById('customLocation').value;
+            const notes = document.getElementById('notes').value;
+            const grandTotal = document.getElementById('grandTotal').innerText;
+            const dayCount = document.getElementById('dayCount').innerText;
+
+            let pickupDetails = pickupType;
+            if (pickupType === 'Custom Location') pickupDetails = customLocation || 'Client to share pin';
+
+            const message = `*NEW CAR HIRE BOOKING*%0A%0A` +
+                `*Car:* ${carName}%0A` +
+                `*Client:* ${fullName}%0A` +
+                `*Phone:* ${phone}%0A` +
+                `*Pickup:* ${pickupDate} at ${pickupTime}%0A` +
+                `*Return:* ${returnDate} at ${returnTime}%0A` +
+                `*Duration:* ${dayCount} day(s)%0A` +
+                `*Driver:* ${driver}%0A` +
+                `*Pickup Point:* ${pickupDetails}%0A` +
+                `*Est. Total:* KSh ${grandTotal}%0A` +
+                `*Notes:* ${notes || 'None'}%0A%0A` +
+                `_Sent from lakesidecarhire.co.ke_`;
+
+            window.open(`https://wa.me/254111528563?text=${message}`, '_blank');
+            closeModal();
+        });
+
+        window.onclick = function(event) {
+            if (event.target == document.getElementById('orderModal')) closeModal();
+        }
+    </script>
+</body>
+</html>

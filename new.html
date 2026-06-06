@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KINGPRESS COMPUTER Cyber Services</title>
+  <style>
+    :root {
+      --sky: #0284C7;
+      --sky-dark: #0369A1;
+      --bg: #F8FAFC;
+      --text: #1E293B;
+      --card: #FFFFFF;
+      --border: #E2E8F0;
+      --shadow: 0 4px 12px rgba(2,132,199,0.08);
+      --red: #EF4444;
+      --green: #10B981;
+      --orange: #F59E0B;
+    }
+    * {margin:0;padding:0;box-sizing:border-box;font-family: 'Segoe UI', sans-serif;}
+    body {background: var(--bg); color: var(--text); padding-top: 80px;}
+
+ .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: var(--card);
+      box-shadow: var(--shadow);
+      z-index: 1000;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+ .navbar h1 {color: var(--sky-dark); font-size: 1.4rem; font-weight: 800;}
+ .nav-right {display: flex; gap: 10px; align-items: center;}
+ .nav-cart {
+      background: var(--sky);
+      color: white;
+      padding: 8px 14px;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+ .nav-cart.badge {
+      background: white;
+      color: var(--sky);
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+
+ .container {max-width: 700px; margin: 0 auto; padding: 0 20px 120px;}
+ .card {background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 20px; box-shadow: var(--shadow);}
+ .card h2 {font-size: 1.2rem; margin-bottom: 16px; color: var(--sky-dark); border-bottom: 2px solid var(--border); padding-bottom: 8px;}
+
+ .cat-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 0 16px 0;
+      margin-bottom: 8px;
+      -webkit-overflow-scrolling: touch;
+    }
+ .cat-tabs::-webkit-scrollbar {display: none;}
+ .cat-tab {
+      flex: 0 0 auto;
+      padding: 10px 16px;
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+ .cat-tab.active {
+      background: var(--sky);
+      color: white;
+      border-color: var(--sky);
+    }
+
+ .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 14px;
+    }
+ .service-card {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: #fff;
+      position: relative;
+    }
+ .service-card.selected {
+      border-color: var(--sky);
+      box-shadow: 0 0 0 3px rgba(2,132,199,0.2);
+    }
+ .service-card.selected::after {
+      content: "✓";
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: var(--green);
+      color: white;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      z-index: 2;
+    }
+ .service-img {
+      width: 100%;
+      height: 100px;
+      object-fit: cover;
+      background: #E0F2FE;
+    }
+ .service-info {padding: 12px;}
+ .service-name {font-size: 0.9rem;font-weight: 600;margin-bottom: 6px;line-height: 1.3;}
+ .service-price {font-size: 1rem;color: var(--sky-dark);font-weight: 700;}
+
+ .time-option {margin: 12px 0;}
+ .time-option label {display:flex;align-items:center;gap:8px;cursor:pointer;padding:10px;border:2px solid var(--border);border-radius:10px;}
+ .time-option input:checked + label {border-color:var(--sky);background:#F0F9FF;}
+    select, input[type="text"], input[type="tel"], textarea {
+      width:100%; padding:12px; border:2px solid var(--border); border-radius:10px;
+      font-size:16px; margin-top:8px; background:#fff; font-family:inherit;
+    }
+    select:focus, input:focus, textarea:focus {outline:none;border-color:var(--sky);}
+ .file-input {margin-top:8px;font-size:0.85rem;}
+
+ .total-box {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      right: 20px;
+      max-width: 660px;
+      margin: 0 auto;
+      background: var(--sky);
+      color:white;
+      padding:16px;
+      border-radius:12px;
+      text-align:center;
+      font-size:1.3rem;
+      font-weight:700;
+      box-shadow: 0 6px 20px rgba(2,132,199,0.3);
+      z-index: 998;
+    }
+ .total-box small {display:block;font-size:0.8rem;font-weight:400;opacity:0.9;}
+
+    button {
+      width:100%; background: #25D366; color:white; border:none; padding:16px;
+      border-radius:12px; font-size:1.1rem; font-weight:700; cursor:pointer; margin-top:16px;
+      display:flex; align-items:center; justify-content:center; gap:8px;
+    }
+    button:hover {background:#1DA851;}
+    button:disabled {background:#94A3B8;cursor:not-allowed;}
+
+ .footer {text-align:center;margin-top:20px;font-size:0.85rem;color:#64748B;}
+
+ .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+ .modal.active {display: flex;}
+ .modal-content {
+      background: white;
+      border-radius: 16px;
+      max-width: 600px;
+      width: 100%;
+      max-height: 85vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+ .modal-header {
+      padding: 20px;
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+ .modal-header h3 {color: var(--sky-dark); font-size: 1.3rem;}
+ .close-modal {
+      background: none;
+      border: none;
+      font-size: 1.8rem;
+      cursor: pointer;
+      color: #64748B;
+      width: auto;
+      padding: 0;
+      margin: 0;
+    }
+ .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+ .cart-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      background: #FAFAFA;
+    }
+ .cart-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      margin-bottom: 12px;
+    }
+ .cart-item-name {font-weight: 700; font-size: 1rem;}
+ .cart-item-base {color: var(--sky-dark); font-size: 0.9rem;}
+ .remove-btn {
+      background: var(--red);
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      width: auto;
+      margin: 0;
+    }
+ .qty-control {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 12px 0;
+    }
+ .qty-btn {
+      width: 32px;
+      height: 32px;
+      border: 2px solid var(--border);
+      background: white;
+      border-radius: 8px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      margin: 0;
+      padding: 0;
+    }
+ .qty-display {font-weight: 700; min-width: 30px; text-align: center;}
+ .item-note {margin-top: 8px;}
+ .item-note label {font-size: 0.85rem; color: #64748B; display: block; margin-bottom: 4px;}
+ .file-preview {
+      margin-top: 6px;
+      padding: 8px;
+      background: #F0FDF4;
+      border: 1px solid #BBF7D0;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+ .modal-footer {
+      padding: 20px;
+      border-top: 2px solid var(--border);
+    }
+ .empty-cart {
+      text-align: center;
+      padding: 40px 20px;
+      color: #64748B;
+    }
+ .file-warning {
+      background: #FEF3C7;
+      border: 1px solid #FDE68A;
+      color: #92400E;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-top: 12px;
+      display: flex;
+      align-items: start;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <h1>👑 KINGPRESS</h1>
+    <div class="nav-right">
+      <button class="nav-cart" onclick="openCart()">
+        🛒 Cart <span class="badge" id="cart-badge">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="card">
+      <h2>1. Select Services <span id="selected-count" style="font-size:0.9rem;color:#64748B;"></span></h2>
+      <div class="cat-tabs" id="cat-tabs"></div>
+      <div class="services-grid" id="services-container"></div>
+    </div>
+
+    <div class="card">
+      <h2>2. Choose Turnaround Time</h2>
+      <div class="time-option">
+        <input type="radio" name="time" value="1" id="time1" checked style="display:none;">
+        <label for="time1">Emergency - 1 Hour <span style="margin-left:auto;font-weight:700;color:var(--sky-dark);">+50%</span></label>
+      </div>
+      <div class="time-option">
+        <input type="radio" name="time" value="2" id="time2" style="display:none;">
+        <label for="time2">Urgent - 2 Hours <span style="margin-left:auto;font-weight:700;color:var(--sky-dark);">+25%</span></label>
+      </div>
+      <div class="time-option">
+        <input type="radio" name="time" value="standard" id="time3" style="display:none;">
+        <label for="time3">Standard - 2+ Hours <span style="margin-left:auto;font-weight:700;color:var(--sky-dark);">Normal</span></label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3. Your Details</h2>
+      <input type="text" id="custName" placeholder="Your Full Name" required>
+      <input type="tel" id="custPhone" placeholder="Phone Number e.g 0712345678" required>
+    </div>
+
+    <button onclick="sendWhatsApp()" id="sendBtn" disabled>
+      📲 Send Order to WhatsApp
+    </button>
+
+    <div class="footer">
+      KINGPRESS COMPUTER | Call: 0116 302 530 | Open Mon-Sat 8AM-8PM
+    </div>
+  </div>
+
+  <div class="total-box">
+    TOTAL: KSh <span id="total">0</span>
+    <small id="time-note">Emergency 1hr rate applied</small>
+  </div>
+
+  <div class="modal" id="cartModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>🛒 Your Cart</h3>
+        <button class="close-modal" onclick="closeCart()">×</button>
+      </div>
+      <div class="modal-body" id="cart-items"></div>
+      <div class="modal-footer">
+        <button onclick="closeCart()">Continue Shopping</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const CYBER_WHATSAPP = "254116302530";
+
+  const categories = {
+    "Government": [
+      {name: "KRA PIN Application", price: 100, img: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=400&h=300&fit=crop"},
+      {name: "KRA Returns - Nil", price: 100, img: "https://images.unsplash.com/photo-1554224154-26032ffc0d07?w=400&h=300&fit=crop"},
+      {name: "KRA Returns - Employment", price: 300, img: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=400&h=300&fit=crop"},
+      {name: "HELB Application", price: 200, img: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=400&h=300&fit=crop"},
+      {name: "KUCCPS Placement", price: 300, img: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=400&h=300&fit=crop"},
+      {name: "Good Conduct", price: 200, img: "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=400&h=300&fit=crop"},
+      {name: "Passport Application", price: 300, img: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=400&h=300&fit=crop"},
+      {name: "NTSA Logbook", price: 500, img: "https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=400&h=300&fit=crop"}
+    ],
+    "Printing": [
+      {name: "Photocopy A4 B/W", price: 5, img: "https://images.unsplash.com/photo-1612815154858-60aa4c59eaa6?w=400&h=300&fit=crop"},
+      {name: "Photocopy A4 Color", price: 20, img: "https://images.unsplash.com/photo-1600132806370-b2738265b9a8?w=400&h=300&fit=crop"},
+      {name: "Printing A4 B/W", price: 10, img: "https://images.unsplash.com/photo-1612815154858-60aa4c59eaa6?w=400&h=300&fit=crop"},
+      {name: "Printing A4 Color", price: 30, img: "https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=400&h=300&fit=crop"},
+      {name: "Printing A3 B/W", price: 30, img: "https://images.unsplash.com/photo-1612815154858-60aa4c59eaa6?w=400&h=300&fit=crop"},
+      {name: "Printing A3 Color", price: 80, img: "https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=400&h=300&fit=crop"},
+      {name: "Scanning", price: 20, img: "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=400&h=300&fit=crop"},
+      {name: "Binding - Spiral", price: 100, img: "https://images.unsplash.com/photo-1532153975070-2e9ab71f1b14?w=400&h=300&fit=crop"}
+    ],
+    "Branding": [
+      {name: "Lamination A4", price: 50, img: "https://images.unsplash.com/photo-1607619056574-7b8d3ee536b2?w=400&h=300&fit=crop"},
+      {name: "Lamination ID", price: 30, img: "https://images.unsplash.com/photo-1607619056574-7b8d3ee536b2?w=400&h=300&fit=crop"},
+      {name: "Passport Photos", price: 200, img: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=300&fit=crop"},
+      {name: "Business Cards 100pcs", price: 1500, img: "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=400&h=300&fit=crop"},
+      {name: "Flyer Design A4", price: 800, img: "https://images.unsplash.com/photo-1611532736597-de2d4265fba3?w=400&h=300&fit=crop"},
+      {name: "Logo Design", price: 2000, img: "https://images.unsplash.com/photo-1626785774573-4b799315345d?w=400&h=300&fit=crop"},
+      {name: "Company Profile", price: 3000, img: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=400&h=300&fit=crop"}
+    ],
+    "Online": [
+      {name: "Typesetting/page", price: 50, img: "https://images.unsplash.com/photo-1488190211105-8b0e65b80b4e?w=400&h=300&fit=crop"},
+      {name: "CV Writing + Design", price: 500, img: "https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=400&h=300&fit=crop"},
+      {name: "Email Creation", price: 100, img: "https://images.unsplash.com/photo-1596526131083-e8c633c948d2?w=400&h=300&fit=crop"},
+      {name: "Job Application", price: 150, img: "https://images.unsplash.com/photo-1521791136064-7986c2920216?w=400&h=300&fit=crop"},
+      {name: "Website 1-Page", price: 8000, img: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=400&h=300&fit=crop"},
+      {name: "Social Media Poster", price: 500, img: "https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=400&h=300&fit=crop"},
+      {name: "Data Entry/hr", price: 300, img: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=400&h=300&fit=crop"}
+    ]
+  };
+
+  let cart = {};
+  let activeCategory = Object.keys(categories)[0];
+
+  const catTabs = document.getElementById('cat-tabs');
+  Object.keys(categories).forEach(cat => {
+    catTabs.innerHTML += `<div class="cat-tab ${cat === activeCategory? 'active' : ''}" onclick="switchCategory('${cat}')">${cat}</div>`;
+  });
+
+  function loadServices() {
+    const container = document.getElementById('services-container');
+    container.innerHTML = '';
+    categories[activeCategory].forEach(service => {
+      const inCart = cart[service.name];
+      container.innerHTML += `
+        <div class="service-card ${inCart? 'selected' : ''}" onclick="addToCart('${service.name}', ${service.price}, '${service.img}')">
+          <img src="${service.img}" alt="${service.name}" class="service-img" onerror="this.src='https://via.placeholder.com/400x300/0284C7/FFFFFF?text=Service'">
+          <div class="service-info">
+            <div class="service-name">${service.name}</div>
+            <div class="service-price">KSh ${service.price}</div>
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  function switchCategory(cat) {
+    activeCategory = cat;
+    document.querySelectorAll('.cat-tab').forEach(tab => {
+      tab.classList.remove('active');
+      if(tab.textContent === cat) tab.classList.add('active');
+    });
+    loadServices();
+  }
+
+  function addToCart(name, price, img) {
+    if(!cart[name]) {
+      cart[name] = {price: price, img: img, qty: 1, note: '', file: null, fileData: null};
+    } else {
+      cart[name].qty += 1;
+    }
+    loadServices();
+    updateCartUI();
+  }
+
+  function updateCartUI() {
+    const totalItems = Object.values(cart).reduce((sum, item) => sum + item.qty, 0);
+    document.getElementById('cart-badge').textContent = totalItems;
+    document.getElementById('selected-count').textContent = totalItems > 0? `${totalItems} selected` : '';
+    calculateTotal();
+  }
+
+  function calculateTotal() {
+    let baseTotal = 0;
+    Object.values(cart).forEach(item => {
+      baseTotal += item.price * item.qty;
+    });
+
+    let multiplier = 1;
+    let timeNote = "";
+    const timeChoice = document.querySelector('input[name="time"]:checked').value;
+
+    if(timeChoice === "1") {
+      multiplier = 1.5;
+      timeNote = "Emergency 1hr: +50%";
+    } else if(timeChoice === "2") {
+      multiplier = 1.25;
+      timeNote = "Urgent 2hr: +25%";
+    } else {
+      multiplier = 1;
+      timeNote = "Standard: 2+ hours";
+    }
+
+    const finalTotal = Math.round(baseTotal * multiplier);
+    document.getElementById('total').textContent = finalTotal;
+    document.getElementById('time-note').textContent = timeNote;
+    document.getElementById('sendBtn').disabled = Object.keys(cart).length === 0;
+    return finalTotal;
+  }
+
+  function openCart() {
+    document.getElementById('cartModal').classList.add('active');
+    renderCart();
+  }
+
+  function closeCart() {
+    document.getElementById('cartModal').classList.remove('active');
+  }
+
+  function renderCart() {
+    const cartContainer = document.getElementById('cart-items');
+    const items = Object.entries(cart);
+
+    if(items.length === 0) {
+      cartContainer.innerHTML = '<div class="empty-cart">Your cart is empty BOSS<br>Add services to see them here</div>';
+      return;
+    }
+
+    cartContainer.innerHTML = items.map(([name, item]) => `
+      <div class="cart-item">
+        <div class="cart-item-header">
+          <div>
+            <div class="cart-item-name">${name}</div>
+            <div class="cart-item-base">KSh ${item.price} each</div>
+          </div>
+          <button class="remove-btn" onclick="removeFromCart('${name}')">Remove</button>
+        </div>
+
+        <div class="qty-control">
+          <button class="qty-btn" onclick="updateQty('${name}', -1)">−</button>
+          <span class="qty-display">${item.qty}</span>
+          <button class="qty-btn" onclick="updateQty('${name}', 1)">+</button>
+          <span style="margin-left:auto;font-weight:700;color:var(--sky-dark);">KSh ${item.price * item.qty}</span>
+        </div>
+
+        <div class="item-note">
+          <label>Explain what you need (Optional):</label>
+          <textarea placeholder="e.g. Print 10 copies, color, single-sided" rows="2" onchange="updateNote('${name}', this.value)">${item.note}</textarea>
+        </div>
+
+        <div class="item-note">
+          <label>Upload document (Optional):</label>
+          <input type="file" class="file-input" onchange="updateFile('${name}', this.files[0])">
+          ${item.file? `<div class="file-preview">📎 ${item.file.name}</div>` : ''}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function updateQty(name, change) {
+    cart[name].qty += change;
+    if(cart[name].qty <= 0) {
+      delete cart[name];
+    }
+    loadServices();
+    updateCartUI();
+    renderCart();
+  }
+
+  function updateNote(name, note) {
+    cart[name].note = note;
+  }
+
+  function updateFile(name, file) {
+    if(file) {
+      cart[name].file = file;
+      // Read file as base64 for potential future use
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        cart[name].fileData = e.target.result;
+        renderCart();
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  function removeFromCart(name) {
+    delete cart[name];
+    loadServices();
+    updateCartUI();
+    renderCart();
+  }
+
+  document.querySelectorAll('input[name="time"]').forEach(radio => {
+    radio.addEventListener('change', calculateTotal);
+  });
+
+  function downloadFiles() {
+    const files = Object.entries(cart).filter(([_, item]) => item.file);
+    if(files.length === 0) return;
+
+    files.forEach(([name, item]) => {
+      const link = document.createElement('a');
+      link.href = item.fileData || URL.createObjectURL(item.file);
+      link.download = `${name.replace(/\s+/g, '_')}_${item.file.name}`;
+      link.click();
+    });
+  }
+
+  function sendWhatsApp() {
+    const name = document.getElementById('custName').value.trim();
+    const phone = document.getElementById('custPhone').value.trim();
+    const total = calculateTotal();
+
+    if(!name ||!phone) {
+      alert("BOSS, please enter your name and phone number first.");
+      return;
+    }
+
+    if(Object.keys(cart).length === 0) {
+      alert("BOSS, select at least 1 service first.");
+      return;
+    }
+
+    const hasFiles = Object.values(cart).some(item => item.file);
+    if(hasFiles) {
+      downloadFiles();
+    }
+
+    const timeChoice = document.querySelector('input[name="time"]:checked').parentElement.textContent.trim();
+    let serviceList = Object.entries(cart).map(([serviceName, item], index) => {
+      let line = `${index+1}. ${serviceName} x${item.qty} - KSh ${item.price * item.qty}`;
+      if(item.note) line += `%0A Note: ${item.note}`;
+      if(item.file) line += `%0A 📎 File: ${item.file.name} (Check your downloads - send this file after this message)`;
+      return line;
+    }).join('%0A%0A');
+
+    let message = `*👑 KINGPRESS COMPUTER ORDER*%0A%0A`;
+    message += `*Customer:* ${name}%0A`;
+    message += `*Phone:* ${phone}%0A%0A`;
+    message += `*SERVICES SELECTED:*%0A%0A${serviceList}%0A%0A`;
+    message += `*Turnaround:* ${timeChoice}%0A`;
+    message += `*TOTAL TO PAY: KSh ${total}*%0A%0A`;
+
+    if(hasFiles) {
+      message += `⚠️ *ATTACH FILES NOW:* Check your downloads folder and send the files you uploaded.%0A%0A`;
+    }
+
+    message += `Please confirm this order BOSS.`;
+
+    window.open(`https://wa.me/${CYBER_WHATSAPP}?text=${message}`, '_blank');
+
+    if(hasFiles) {
+      setTimeout(() => {
+        alert("BOSS: Your files have been downloaded. Now in WhatsApp, click the + button and attach them from your Downloads folder.");
+      }, 1500);
+    }
+  }
+
+  loadServices();
+  updateCartUI();
+</script>
+</body>
+</html>
