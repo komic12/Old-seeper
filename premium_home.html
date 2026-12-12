@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Lakeside Car Hire | Premium Car Rental in Kisumu{% endblock %}
+{% block extra_head %}
+<style>
+.hero{height:100vh;min-height:680px;position:relative;overflow:hidden;background:linear-gradient(115deg,#080D16 0%,#101B2D 64%,#2D3542 100%);color:white}
+.hero-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1}.hero-fallback{position:absolute;right:-4%;bottom:-3%;width:min(65vw,760px);height:66%;object-fit:contain;filter:drop-shadow(0 36px 38px rgba(0,0,0,.55));z-index:1;opacity:.74}
+.hero::after{content:"";position:absolute;z-index:2;inset:0;background:linear-gradient(90deg,rgba(8,13,22,.94) 0%,rgba(8,13,22,.72) 39%,rgba(8,13,22,.05) 76%)}
+.hero-content{position:absolute;z-index:4;top:50%;transform:translateY(-44%);width:min(620px,55vw)}.hero-kicker{color:var(--gold);letter-spacing:.18em;text-transform:uppercase;font-size:.78rem;font-weight:800}
+.hero h1{font-size:clamp(3.3rem,6.5vw,6.6rem);line-height:.94;letter-spacing:-.055em;margin:18px 0 22px}.hero h1 span{color:var(--gold)}.hero p{max-width:540px;font-size:1.12rem;color:#CDD4DD;line-height:1.75}.hero-actions{display:flex;gap:12px;margin-top:32px}.hero-actions .button{min-width:170px}
+.search-panel{position:absolute;z-index:5;left:50%;bottom:28px;transform:translateX(-50%);width:min(1180px,calc(100% - 40px));display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:8px;background:rgba(255,255,255,.97);border-radius:8px;padding:10px;box-shadow:0 20px 50px rgba(0,0,0,.26)}
+.search-panel label{display:block;font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;font-weight:800;color:#687385;padding:4px 9px}.search-panel input,.search-panel select{border:0;width:100%;padding:4px 9px 7px;font:inherit;color:var(--text);background:transparent}.search-panel .button{height:58px}
+.fleet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}.vehicle-card{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:white;transition:.25s}.vehicle-card:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(16,27,45,.11)}
+.vehicle-media{height:260px;background:#EDF1F5;position:relative;overflow:hidden}.vehicle-media img{width:100%;height:100%;object-fit:cover}.vehicle-badge{position:absolute;top:16px;left:16px;background:rgba(8,13,22,.88);color:white;border-radius:30px;padding:7px 10px;font-size:.72rem}
+.vehicle-body{padding:21px}.vehicle-body h3{font-size:1.25rem;margin:5px 0}.vehicle-meta{display:flex;gap:13px;color:var(--muted);font-size:.82rem;border-top:1px solid var(--line);margin-top:16px;padding-top:14px}.vehicle-price{display:flex;align-items:end;justify-content:space-between;margin-top:18px}.vehicle-price strong{font-family:"Manrope";font-size:1.32rem}.vehicle-price small{color:var(--muted)}
+.why-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}.why-card{border:1px solid var(--line);border-radius:8px;padding:28px;background:white}.why-icon{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#FBF5E6;color:#8E6821;font-weight:800;margin-bottom:22px}.why-card p{color:var(--muted);line-height:1.65}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}.step{padding:28px;border-left:1px solid var(--gold)}.step-number{font-family:"Manrope";font-size:3.4rem;color:#D9DEE5}.step h3{margin:-32px 0 12px 48px}.step p{color:var(--muted);line-height:1.65}
+.testimonials{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.testimonial{background:white;border:1px solid var(--line);border-radius:8px;padding:26px}.stars{color:var(--gold);letter-spacing:.12em}.testimonial p{line-height:1.7}.testimonial strong{display:block;margin-top:16px}
+@media(max-width:860px){.hero-content{width:calc(100% - 56px);top:42%;transform:translateY(-40%)}.hero h1{font-size:clamp(3rem,13vw,5rem)}.hero-fallback{width:88vw;height:54%;right:-24%;bottom:20%}.search-panel{grid-template-columns:1fr 1fr;bottom:14px}.search-panel .button{grid-column:1/-1}.fleet-grid,.testimonials{grid-template-columns:1fr}.why-grid{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr}}
+@media(max-width:560px){.hero{height:760px}.hero-content{top:38%}.hero-actions{flex-direction:column}.hero-actions .button{width:100%}.search-panel{grid-template-columns:1fr}.why-grid{grid-template-columns:1fr}.hero::after{background:linear-gradient(90deg,rgba(8,13,22,.94),rgba(8,13,22,.54))}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+{% endblock %}
+{% block content %}
+<header class="hero" id="home">
+    <canvas id="cinematicCanvas" class="hero-canvas" aria-label="Cinematic 3D vehicle driving experience"></canvas>
+    <img class="hero-fallback" id="heroFallback" src="{{ featured_vehicles.0.image_url|default:'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=1000&h=700&fit=crop' }}" alt="Premium Lakeside rental vehicle">
+    <div class="container">
+        <div class="hero-content">
+            <div class="hero-kicker">Premium Car Hire · Kisumu</div>
+            <h1>Drive Your Journey. <span>Experience the Difference.</span></h1>
+            <p>From executive business travel to unforgettable family journeys, Lakeside puts a dependable premium vehicle at your destination.</p>
+            <div class="hero-actions"><a class="button button-gold" href="{% url 'fleet' %}">Book Your Car</a><a class="button" style="border:1px solid rgba(255,255,255,.38);color:white" href="#featured">Explore Fleet</a></div>
+        </div>
+    </div>
+    <form class="search-panel" action="{% url 'fleet' %}" method="get">
+        <div><label>Where to?</label><input name="q" placeholder="Vehicle or destination" aria-label="Search vehicle"></div>
+        <div><label>Pickup</label><input type="date" name="pickup" id="heroPickup" aria-label="Pickup date"></div>
+        <div><label>Return</label><input type="date" name="return" id="heroReturn" aria-label="Return date"></div>
+        <button class="button button-navy" type="submit">Search Vehicles</button>
+    </form>
+</header>
+<main>
+    <section class="section" id="featured">
+        <div class="container">
+            <div class="section-heading"><div><div class="eyebrow">The Lakeside Collection</div><h2>Featured vehicles</h2></div><a class="button button-outline" href="{% url 'fleet' %}">View full fleet →</a></div>
+            <div class="fleet-grid">
+                {% for vehicle in featured_vehicles %}
+                <article class="vehicle-card">
+                    <a href="{% url 'vehicle-detail' vehicle.id %}">
+                        <div class="vehicle-media"><img src="{{ vehicle.image_url }}" alt="{{ vehicle.name }}" loading="lazy"><span class="vehicle-badge">{{ vehicle.category|title }}</span></div>
+                        <div class="vehicle-body"><div class="eyebrow">{{ vehicle.manufacturer|default:"Lakeside" }}</div><h3>{{ vehicle.name }}</h3><p class="muted">{{ vehicle.description|truncatechars:80 }}</p><div class="vehicle-meta"><span>{{ vehicle.seats }} seats</span><span>{{ vehicle.transmission }}</span><span>{{ vehicle.fuel_type }}</span></div><div class="vehicle-price"><strong>KSh {{ vehicle.daily_rate|floatformat:0 }}</strong><small>/ day</small></div></div>
+                    </a>
+                </article>
+                {% empty %}
+                <p class="muted">The fleet is being prepared.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    <section class="section section-light" id="why">
+        <div class="container">
+            <div class="section-heading"><div><div class="eyebrow">Why Lakeside</div><h2>Travel with confidence</h2></div></div>
+            <div class="why-grid">
+                <article class="why-card"><div class="why-icon">01</div><h3>Professionally maintained</h3><p>Every vehicle is serviced, inspected and prepared before handover.</p></article>
+                <article class="why-card"><div class="why-icon">02</div><h3>Flexible pickup</h3><p>Collect at our office, arrange airport pickup or choose a verified custom location.</p></article>
+                <article class="why-card"><div class="why-icon">03</div><h3>Clear daily pricing</h3><p>Transparent vehicle rates and optional chauffeur pricing before you confirm.</p></article>
+                <article class="why-card"><div class="why-icon">04</div><h3>Local support</h3><p>Direct assistance from our Kisumu team throughout your rental.</p></article>
+            </div>
+        </div>
+    </section>
+    <section class="section" id="about">
+        <div class="container"><div class="section-heading"><div><div class="eyebrow">How It Works</div><h2>From search to journey in three steps</h2></div></div><div class="steps">
+            <article class="step"><div class="step-number">01</div><h3>Choose your vehicle</h3><p>Browse availability, specifications and transparent daily rates.</p></article>
+            <article class="step"><div class="step-number">02</div><h3>Reserve securely</h3><p>Set your dates and pickup. Your request is stored under your account.</p></article>
+            <article class="step"><div class="step-number">03</div><h3>Travel confidently</h3><p>Track confirmation and status updates from your Lakeside dashboard.</p></article>
+        </div></div>
+    </section>
+    <section class="section section-light" id="services">
+        <div class="container"><div class="section-heading"><div><div class="eyebrow">Client Stories</div><h2>Trusted for every kind of journey</h2></div></div><div class="testimonials">
+            <article class="testimonial"><div class="stars">★★★★★</div><p>Professional, punctual and easy to communicate with. The pickup at Kisumu airport was seamless.</p><strong>Sarah W. · United Kingdom</strong></article>
+            <article class="testimonial"><div class="stars">★★★★★</div><p>Clear pricing and a clean vehicle for our family trip. I would book again.</p><strong>James O. · Milimani</strong></article>
+            <article class="testimonial"><div class="stars">★★★★★</div><p>The team handled our business travel professionally and kept us informed throughout.</p><strong>Brian K. · Kisumu</strong></article>
+        </div></div>
+    </section>
+</main>
+{% endblock %}
+{% block extra_scripts %}
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const canvas=document.getElementById('cinematicCanvas');
+const fallback=document.getElementById('heroFallback');
+const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const lowMemory=navigator.deviceMemory&&navigator.deviceMemory<=2;
+function initScene(){
+ if(!window.WebGLRenderingContext||reduced||lowMemory)return;
+ let renderer;
+ try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'})}catch(e){return}
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.7));renderer.setSize(canvas.clientWidth,canvas.clientHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.9;
+ const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x101B2D,18,58);
+ const camera=new THREE.PerspectiveCamera(38,canvas.clientWidth/canvas.clientHeight,.1,120);camera.position.set(11,4.3,12);camera.lookAt(0,1.1,0);
+ scene.add(new THREE.HemisphereLight(0xcadfff,0x17120b,2.2));
+ const sun=new THREE.DirectionalLight(0xffffff,4);sun.position.set(-8,12,8);scene.add(sun);
+ const road=new THREE.Mesh(new THREE.PlaneGeometry(12,90),new THREE.MeshStandardMaterial({color:0x17191d,roughness:.62,metalness:.12}));road.rotation.x=-Math.PI/2;road.position.z=-18;scene.add(road);
+ const roadMarks=[];
+ for(let i=-40;i<55;i+=6){const mark=new THREE.Mesh(new THREE.PlaneGeometry(.13,3),new THREE.MeshStandardMaterial({color:0xf0efe4,roughness:.5}));mark.rotation.x=-Math.PI/2;mark.position.set(0,.012,i);scene.add(mark);roadMarks.push(mark)}
+ [-5.2,5.2].forEach(x=>{const rail=new THREE.Mesh(new THREE.BoxGeometry(.12,.18,90),new THREE.MeshStandardMaterial({color:0x9da6af,metalness:.8,roughness:.25}));rail.position.set(x,.18,-18);scene.add(rail)});
+ const loader=new GLTFLoader();const wheels=[];let car=null;
+ loader.load('{% static "models/ferrari.glb" %}',gltf=>{car=gltf.scene;car.scale.setScalar(1.28);car.position.set(0,.05,4);car.rotation.y=Math.PI;scene.traverse(()=>{});car.traverse(child=>{if(child.isMesh){child.castShadow=true;child.receiveShadow=true}const n=child.name.toLowerCase();if(n.includes('wheel')||n.includes('tyre')||n.includes('tire'))wheels.push(child)});scene.add(car);fallback.style.display='none'},undefined,()=>{});
+  let elapsed=0,travel=0,scrollProgress=0;
+  window.addEventListener('scroll',()=>{const max=Math.max(document.documentElement.scrollHeight-window.innerHeight,1);scrollProgress=Math.min(window.scrollY/max,1)}, {passive:true});
+ const clock=new THREE.Clock();
+ function animate(){const dt=Math.min(clock.getDelta(),.04);elapsed+=dt;
+   if(!reduced){travel=(travel+dt*(2.7+scrollProgress*1.8))%30}
+   roadMarks.forEach(mark=>{mark.position.z+=dt*(2.7+scrollProgress*1.8);if(mark.position.z>18)mark.position.z-=57});
+  if(car){car.position.z=5-travel*.65;const targetSteer=Math.sin(elapsed*.48)*.055;car.rotation.z*=.92;car.rotation.z+=targetSteer*.05;car.position.y=.05+Math.abs(Math.sin(elapsed*2.1))*0.006;camera.position.x=11+Math.sin(elapsed*.18)*.65;camera.position.z=12-travel*.015;camera.lookAt(car.position.x,1.1,car.position.z-2)}
+  wheels.forEach(wheel=>{wheel.rotation.x-=dt*3.4});
+  renderer.render(scene,camera);requestAnimationFrame(animate)}
+ animate();
+ const resize=()=>{renderer.setSize(canvas.clientWidth,canvas.clientHeight);camera.aspect=canvas.clientWidth/canvas.clientHeight;camera.updateProjectionMatrix()};
+ window.addEventListener('resize',resize);
+}
+initScene();
+const today=new Date(),pick=new Date(today);pick.setDate(pick.getDate()+1);const ret=new Date(pick);ret.setDate(ret.getDate()+2);
+const fmt=d=>d.toISOString().slice(0,10);document.getElementById('heroPickup').value=fmt(pick);document.getElementById('heroPickup').min=fmt(today);document.getElementById('heroReturn').value=fmt(ret);document.getElementById('heroReturn').min=fmt(pick);
+</script>
+{% endblock %}

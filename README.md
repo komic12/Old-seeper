@@ -2,6 +2,10 @@
 
 This repository now runs the **Lakeside car-hire** storefront as a Django application. The original fleet, Kisumu branding, booking form, rate card, and pickup choices are retained; vehicle listings and booking submissions are now backed by the database rather than WhatsApp-only messages.
 
+The public and customer interface is now React (Vite). Django remains the backend for authentication, database relationships, bookings, notifications, staff authorization, migrations, and APIs. The React bundle is built into `static/react/` and is served by Django in production.
+
+The fleet uses real vehicle-family names and local photographic assets for Toyota Fielder, Toyota Noah/Voxy, Toyota Prado, Land Cruiser V8, and Toyota Hiace. Vehicle GLB assignments are intentionally blank until matching, verified GLB models are sourced; no unrelated 3D model is attached to a Toyota.
+
 The other original files, `new.html` (KINGPRESS services) and `Idh.py` (a placeholder USSD prototype), remain separate and are not connected to this application.
 
 ## Architecture
@@ -22,6 +26,13 @@ py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 Copy-Item .env.example .env
+```
+
+Install and build the React frontend:
+
+```powershell
+npm install
+npm run build
 ```
 
 Edit `.env` and replace the example `SECRET_KEY`. Generate one with:

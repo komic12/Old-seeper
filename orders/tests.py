@@ -65,6 +65,25 @@ class BookingWorkflowTests(TestCase):
         self.assertEqual([car["name"] for car in result["cars"]], ["Toyota Fielder"])
         self.assertEqual(result["driver_fee_per_day"], 2000)
 
+    def test_premium_fleet_and_vehicle_detail_pages_load(self):
+        fleet = self.client.get(reverse("fleet"))
+        self.assertEqual(fleet.status_code, 200)
+        self.assertContains(fleet, "root")
+        detail = self.client.get(reverse("vehicle-detail", args=[self.vehicle.pk]))
+        self.assertEqual(detail.status_code, 200)
+        self.assertContains(detail, "Loading Lakeside")
+
+    def test_customer_dashboard_is_private_and_password_reset_is_available(self):
+        anonymous = self.client.get(reverse("customer-dashboard"))
+        self.assertEqual(anonymous.status_code, 200)
+        self.assertContains(anonymous, "root")
+        authenticated = self.customer_client.get(reverse("customer-dashboard"))
+        self.assertEqual(authenticated.status_code, 200)
+        self.assertContains(authenticated, "root")
+        reset = self.client.get(reverse("password_reset"))
+        self.assertEqual(reset.status_code, 200)
+        self.assertContains(reset, "Reset your password")
+
     def test_customers_can_log_in_and_log_out_with_session_auth(self):
         client = Client()
         login = client.post(

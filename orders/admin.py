@@ -12,7 +12,16 @@ from .models import (
 
 @admin.register(Vehicle)
 class VehicleAdmin(admin.ModelAdmin):
-    list_display = ("name", "category", "daily_rate", "weekly_rate", "seats", "is_available")
+    list_display = (
+        "name",
+        "manufacturer",
+        "model_name",
+        "category",
+        "daily_rate",
+        "weekly_rate",
+        "seats",
+        "is_available",
+    )
     list_filter = ("category", "is_available")
     search_fields = ("name", "description")
     list_editable = ("is_available",)

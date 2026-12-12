@@ -17,11 +17,16 @@ class Vehicle(models.Model):
         VAN = "van", "Van"
 
     name = models.CharField(max_length=120, unique=True)
+    manufacturer = models.CharField(max_length=80, blank=True, default="")
+    model_name = models.CharField(max_length=80, blank=True, default="")
     category = models.CharField(max_length=16, choices=Category.choices)
     seats = models.PositiveSmallIntegerField()
+    transmission = models.CharField(max_length=30, default="Automatic")
+    fuel_type = models.CharField(max_length=30, default="Petrol")
     daily_rate = models.PositiveIntegerField()
     weekly_rate = models.PositiveIntegerField()
     image_url = models.URLField(max_length=500)
+    glb_url = models.URLField(max_length=500, blank=True)
     description = models.CharField(max_length=240)
     is_available = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -48,6 +53,7 @@ class CustomerProfile(models.Model):
 class Booking(models.Model):
     class Status(models.TextChoices):
         PENDING = "pending", "Pending"
+        REJECTED = "rejected", "Rejected"
         CONFIRMED = "confirmed", "Confirmed"
         PROCESSING = "processing", "Processing"
         READY = "ready", "Ready"
@@ -78,6 +84,7 @@ class Booking(models.Model):
     rental_days = models.PositiveSmallIntegerField()
     with_driver = models.BooleanField(default=False)
     pickup_location = models.CharField(max_length=240)
+    dropoff_location = models.CharField(max_length=240, blank=True)
     notes = models.TextField(blank=True, max_length=1000)
     daily_rate = models.PositiveIntegerField()
     driver_fee = models.PositiveIntegerField(default=0)

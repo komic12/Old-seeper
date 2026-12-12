@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ vehicle.name }} | Lakeside Car Hire{% endblock %}
+{% block extra_head %}
+<style>
+.detail-top{padding:130px 0 38px;background:var(--midnight);color:white}.breadcrumb{color:#AAB4C2;font-size:.86rem}.breadcrumb a{color:var(--gold)}
+.detail-grid{display:grid;grid-template-columns:1.22fr .78fr;gap:32px}.gallery{height:540px;border-radius:10px;overflow:hidden;background:#161D27;position:relative}.gallery img{width:100%;height:100%;object-fit:cover}.gallery canvas{width:100%!important;height:100%!important}.mode-switch{position:absolute;z-index:3;right:14px;top:14px;display:flex;gap:6px}.mode-switch button{border:1px solid rgba(255,255,255,.24);border-radius:30px;background:rgba(8,13,22,.75);color:white;padding:8px 12px;cursor:pointer}.mode-switch button.active{background:var(--gold);color:var(--midnight)}
+.booking-card{border:1px solid var(--line);border-radius:10px;background:white;padding:22px;position:sticky;top:92px;align-self:start;box-shadow:0 18px 40px rgba(16,27,45,.08)}.booking-card h2{margin:0}.daily{font-family:"Manrope";font-size:1.8rem;color:var(--navy)}.spec-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:24px 0}.spec-grid div{padding:12px;background:var(--light);border-radius:6px}.spec-grid small{display:block;color:var(--muted);margin-bottom:3px}.summary{background:#FBF5E6;border-radius:8px;padding:14px;margin:14px 0}.summary-row{display:flex;justify-content:space-between;margin:5px 0}.summary-row.total{border-top:1px solid #E2CC9B;padding-top:10px;margin-top:10px;font-weight:800}
+.description{max-width:720px}.description h2{font-size:2.2rem}.description p{color:var(--muted);line-height:1.8}.feature-list{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.feature-list span{border:1px solid var(--line);border-radius:6px;padding:12px}.related-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.related-card{border:1px solid var(--line);border-radius:8px;overflow:hidden}.related-card img{height:180px;width:100%;object-fit:cover}.related-card div{padding:15px}
+@media(max-width:900px){.detail-grid{grid-template-columns:1fr}.booking-card{position:static}.gallery{height:430px}.related-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.detail-top{padding:112px 0 26px}.gallery{height:330px}.spec-grid,.feature-list,.related-grid{grid-template-columns:1fr}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+{% endblock %}
+{% block content %}
+<header class="detail-top"><div class="container"><div class="breadcrumb"><a href="{% url 'storefront' %}">Home</a> / <a href="{% url 'fleet' %}">Fleet</a> / {{ vehicle.name }}</div></header>
+<main class="section">
+<div class="container">
+<div class="detail-grid">
+    <div>
+        <div class="gallery" id="gallery">
+            <img id="vehiclePhoto" src="{{ vehicle.image_url }}" alt="{{ vehicle.name }}">
+            <canvas id="vehicleCanvas" hidden aria-label="Interactive 360 degree 3D vehicle preview"></canvas>
+            {% if vehicle.glb_url %}<div class="mode-switch"><button type="button" id="photoMode" class="active">Photograph</button><button type="button" id="modelMode">3D preview</button></div>{% endif %}
+        </div>
+        <article class="description" style="margin-top:32px">
+            <div class="eyebrow">{{ vehicle.category|title }} · {{ vehicle.manufacturer|default:"Lakeside" }}</div><h2>{{ vehicle.name }}</h2><p>{{ vehicle.description }}</p>
+            <div class="feature-list"><span>Passenger capacity: {{ vehicle.seats }}</span><span>Transmission: {{ vehicle.transmission }}</span><span>Fuel: {{ vehicle.fuel_type }}</span><span>Weekly rate: KSh {{ vehicle.weekly_rate|floatformat:0 }}</span></div>
+        </article>
+    </div>
+    <aside class="booking-card">
+        <div class="eyebrow">Daily rental</div><div class="daily">KSh {{ vehicle.daily_rate|floatformat:0 }}</div><small class="muted">per 24 hours</small>
+        <div class="spec-grid"><div><small>Seats</small><strong>{{ vehicle.seats }}</strong></div><div><small>Transmission</small><strong>{{ vehicle.transmission }}</strong></div><div><small>Fuel</small><strong>{{ vehicle.fuel_type }}</strong></div><div><small>Availability</small><strong>{% if vehicle.is_available %}Available{% else %}Unavailable{% endif %}</strong></div></div>
+        <form id="bookingForm">
+            <div class="form-grid">
+                <div class="field"><label>Pickup date</label><input id="pickupDate" name="pickup_date" type="date" required></div>
+                <div class="field"><label>Pickup time</label><input id="pickupTime" name="pickup_time" type="time" value="09:00" required></div>
+                <div class="field"><label>Return date</label><input id="returnDate" name="return_date" type="date" required></div>
+                <div class="field"><label>Return time</label><input id="returnTime" name="return_time" type="time" value="09:00" required></div>
+            </div>
+            <div class="field"><label>Pickup location</label><select id="pickupLocation" name="pickup_location" required><option value="">Select pickup</option><option>Our Office - Tom Mboya Estate</option><option>Kisumu Airport KSM</option><option>Custom Location</option></select></div>
+            <div class="field" id="customLocationField" hidden><label>Custom map link</label><input id="customLocation" name="custom_location" type="url" placeholder="https://maps.google.com/..."></div>
+            <div class="field"><label>Drop-off location</label><input id="dropoffLocation" name="dropoff_location" value="Our Office - Tom Mboya Estate" required></div>
+            <div class="field"><label>Driver option</label><select id="driverOption" name="with_driver"><option value="false">Self drive</option><option value="true">With driver</option></select></div>
+            <div class="field"><label>Notes</label><textarea id="bookingNotes" name="notes" rows="2" maxlength="1000"></textarea></div>
+            <div class="summary"><div class="summary-row"><span>Rental days</span><span id="rentalDays">0</span></div><div class="summary-row"><span>Vehicle</span><span id="vehicleSubtotal">KSh 0</span></div><div class="summary-row"><span>Driver</span><span id="driverSubtotal">KSh 0</span></div><div class="summary-row total"><span>Total</span><span id="bookingTotal">KSh 0</span></div></div>
+            <div id="bookingMessage" class="status-message" hidden></div>
+            <button class="button button-gold" type="submit" style="width:100%">Request Booking</button>
+        </form>
+    </aside>
+</div>
+{% if related_vehicles %}
+<section class="section" style="padding-bottom:0"><div class="section-heading"><div><div class="eyebrow">You may also like</div><h2 style="font-size:2.2rem">Similar vehicles</h2></div></div><div class="related-grid">{% for related in related_vehicles %}<a class="related-card" href="{% url 'vehicle-detail' related.id %}"><img src="{{ related.image_url }}" alt="{{ related.name }}"><div><strong>{{ related.name }}</strong><p class="muted">KSh {{ related.daily_rate|floatformat:0 }} / day</p></div></a>{% endfor %}</div></section>
+{% endif %}
+</div>
+</main>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+const vehicleId={{ vehicle.id }};
+const daily={{ vehicle.daily_rate }};
+const csrf=document.querySelector('meta[name="csrf-token"]').content;
+const today=new Date();const fmt=d=>d.toISOString().slice(0,10);const pickup=document.getElementById('pickupDate'),ret=document.getElementById('returnDate');pickup.min=fmt(today);ret.min=fmt(today);pickup.value=fmt(today);const plus=new Date(today);plus.setDate(plus.getDate()+2);ret.value=fmt(plus);
+document.getElementById('pickupLocation').addEventListener('change',e=>{const custom=e.target.value==='Custom Location';document.getElementById('customLocationField').hidden=!custom;if(custom)document.getElementById('customLocation').required=true;else document.getElementById('customLocation').required=false});
+function calculate(){const start=new Date(pickup.value+'T'+document.getElementById('pickupTime').value),end=new Date(ret.value+'T'+document.getElementById('returnTime').value);const days=Math.ceil((end-start)/86400000);if(days<1){document.getElementById('rentalDays').textContent='0';document.getElementById('bookingTotal').textContent='KSh 0';return 0}const vehicle=days*daily,driver=document.getElementById('driverOption').value==='true'?days*2000:0;document.getElementById('rentalDays').textContent=days;document.getElementById('vehicleSubtotal').textContent='KSh '+vehicle.toLocaleString();document.getElementById('driverSubtotal').textContent='KSh '+driver.toLocaleString();document.getElementById('bookingTotal').textContent='KSh '+(vehicle+driver).toLocaleString();return days}
+[pickup,ret,document.getElementById('pickupTime'),document.getElementById('returnTime'),document.getElementById('driverOption')].forEach(e=>e.addEventListener('change',calculate));calculate();
+async function authCheck(){try{await lakesideApi('/api/auth/me/');return true}catch(e){openAuth('login');return false}}
+document.getElementById('bookingForm').addEventListener('submit',async e=>{e.preventDefault();if(!calculate()){const m=document.getElementById('bookingMessage');m.hidden=false;m.className='status-message error';m.textContent='Return date must be after pickup.';return}if(!await authCheck())return;const key=crypto.randomUUID();const body={vehicle_id:vehicleId,pickup_date:pickup.value,pickup_time:document.getElementById('pickupTime').value,return_date:ret.value,return_time:document.getElementById('returnTime').value,with_driver:document.getElementById('driverOption').value==='true',pickup_location:document.getElementById('pickupLocation').value,custom_location:document.getElementById('customLocation').value,dropoff_location:document.getElementById('dropoffLocation').value,notes:document.getElementById('bookingNotes').value};try{const result=await lakesideApi('/api/bookings/',{method:'POST',headers:{'Idempotency-Key':key},body:JSON.stringify(body)});const m=document.getElementById('bookingMessage');m.hidden=false;m.className='status-message success';m.textContent='Booking '+result.booking.order_number+' received. Track it in your dashboard.';setTimeout(()=>location.assign('/dashboard/'),900)}catch(error){const m=document.getElementById('bookingMessage');m.hidden=false;m.className='status-message error';m.textContent=error.message}});
+{% if vehicle.glb_url %}
+import('three').then(async THREE=>{const {OrbitControls}=await import('three/addons/controls/OrbitControls.js');const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');const canvas=document.getElementById('vehicleCanvas');let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'})}catch(e){return}
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(canvas.clientWidth,canvas.clientHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x161D27);const camera=new THREE.PerspectiveCamera(38,canvas.clientWidth/canvas.clientHeight,.1,100);camera.position.set(5,2.2,7);const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.enablePan=false;controls.minDistance=4;controls.maxDistance=12;scene.add(new THREE.HemisphereLight(0xffffff,0x303743,2));const light=new THREE.DirectionalLight(0xffffff,3);light.position.set(4,8,6);scene.add(light);
+new GLTFLoader().load('{{ vehicle.glb_url }}',gltf=>{const model=gltf.scene;const box=new THREE.Box3().setFromObject(model);const size=box.getSize(new THREE.Vector3()).length();model.scale.setScalar(4/size);model.position.y=-.3;scene.add(model)});
+function frame(){controls.update();renderer.render(scene,camera);requestAnimationFrame(frame)}frame();
+document.getElementById('modelMode').addEventListener('click',()=>{document.getElementById('vehiclePhoto').hidden=true;canvas.hidden=false;document.getElementById('modelMode').classList.add('active');document.getElementById('photoMode').classList.remove('active')});
+document.getElementById('photoMode').addEventListener('click',()=>{canvas.hidden=true;document.getElementById('vehiclePhoto').hidden=false;document.getElementById('photoMode').classList.add('active');document.getElementById('modelMode').classList.remove('active')});
+});
+{% endif %}
+</script>
+{% endblock %}

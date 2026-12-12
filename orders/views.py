@@ -1,9 +1,12 @@
 import json
 import math
 import uuid
+import os
+import json as json_module
 from datetime import date, datetime, time, timedelta
 from functools import wraps
 
+from django.conf import settings
 from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.contrib.auth.decorators import user_passes_test
 from django.contrib.auth.password_validation import validate_password
@@ -86,6 +89,7 @@ def _booking_json(booking):
         "rental_days": booking.rental_days,
         "with_driver": booking.with_driver,
         "pickup_location": booking.pickup_location,
+        "dropoff_location": booking.dropoff_location,
         "notes": booking.notes,
         "daily_rate": booking.daily_rate,
         "driver_fee": booking.driver_fee,
@@ -107,10 +111,143 @@ def _staff_required(view):
     )(view)
 
 
+def react_app(request, *args, **kwargs):
+    manifest_path = os.path.join(
+        settings.BASE_DIR, "static", "react", ".vite", "manifest.json"
+    )
+    entry = None
+    if os.path.exists(manifest_path):
+        try:
+            with open(manifest_path, "r", encoding="utf-8") as manifest_file:
+                entry = json_module.load(manifest_file).get("index.html")
+        except (OSError, json_module.JSONDecodeError):
+            entry = None
+    if entry:
+        context = {
+            "react_js": entry["file"],
+            "react_css": entry.get("css", []),
+        }
+    else:
+        context = {"react_js": "", "react_css": []}
+    return render(request, "react_index.html", context)
+
+
 @ensure_csrf_cookie
 @require_GET
 def storefront(request):
-    return render(request, "car.html")
+    return react_app(request)
+
+
+@require_GET
+def fleet(request):
+    vehicles = Vehicle.objects.filter(is_available=True)
+    query = request.GET.get("q", "").strip()
+    category = request.GET.get("category", "").strip()
+    min_price = request.GET.get("min_price", "").strip()
+    max_price = request.GET.get("max_price", "").strip()
+    sort = request.GET.get("sort", "recommended")
+    if query:
+        vehicles = vehicles.filter(
+            Q(name__icontains=query)
+            | Q(manufacturer__icontains=query)
+            | Q(model_name__icontains=query)
+            | Q(description__icontains=query)
+        )
+    if category in Vehicle.Category.values:
+        vehicles = vehicles.filter(category=category)
+    try:
+        if min_price:
+            vehicles = vehicles.filter(daily_rate__gte=int(min_price))
+        if max_price:
+            vehicles = vehicles.filter(daily_rate__lte=int(max_price))
+    except ValueError:
+        pass
+    if sort == "price_low":
+        vehicles = vehicles.order_by("daily_rate")
+    elif sort == "price_high":
+        vehicles = vehicles.order_by("-daily_rate")
+    elif sort == "name":
+        vehicles = vehicles.order_by("name")
+    return render(
+        request,
+        "fleet.html",
+        {
+            "vehicles": vehicles,
+            "categories": Vehicle.Category.choices,
+            "filters": {
+                "q": query,
+                "category": category,
+                "min_price": min_price,
+                "max_price": max_price,
+                "sort": sort,
+            },
+        },
+    )
+
+
+@require_GET
+def vehicle_detail(request, vehicle_id):
+    vehicle = get_object_or_404(Vehicle, pk=vehicle_id, is_available=True)
+    occupied = (
+        Booking.objects.filter(
+            vehicle=vehicle,
+            status__in=[
+                Booking.Status.PENDING,
+                Booking.Status.CONFIRMED,
+                Booking.Status.PROCESSING,
+                Booking.Status.READY,
+            ],
+        )
+        .exclude(pickup_at__isnull=True)
+        .values_list("pickup_at", "return_at")
+    )
+    unavailable_ranges = [
+        {
+            "from": pickup.date().isoformat(),
+            "to": returned.date().isoformat(),
+        }
+        for pickup, returned in occupied
+    ]
+    return render(
+        request,
+        "vehicle_detail.html",
+        {
+            "vehicle": vehicle,
+            "unavailable_ranges": unavailable_ranges,
+            "related_vehicles": Vehicle.objects.filter(
+                is_available=True, category=vehicle.category
+            ).exclude(pk=vehicle.pk)[:3],
+        },
+    )
+
+
+@require_GET
+def customer_dashboard(request):
+    error = _auth_required(request)
+    if error:
+        return render(request, "dashboard.html", {"authenticated": False})
+    bookings = request.user.bookings.select_related("vehicle")
+    counts = {
+        status: bookings.filter(status=status).count()
+        for status in [
+            Booking.Status.PENDING,
+            Booking.Status.CONFIRMED,
+            Booking.Status.PROCESSING,
+            Booking.Status.COMPLETED,
+            Booking.Status.CANCELLED,
+        ]
+    }
+    return render(
+        request,
+        "dashboard.html",
+        {
+            "authenticated": True,
+            "customer": _profile_json(request.user),
+            "bookings": bookings,
+            "counts": counts,
+            "notifications": request.user.customer_notifications.select_related("booking")[:20],
+        },
+    )
 
 
 @api_database_errors
@@ -142,9 +279,14 @@ def car_list(request):
                     "category": car.get_category_display(),
                     "category_key": car.category,
                     "seats": car.seats,
+                    "manufacturer": car.manufacturer,
+                    "model": car.model_name,
+                    "transmission": car.transmission,
+                    "fuel": car.fuel_type,
                     "price": car.daily_rate,
                     "week": car.weekly_rate,
                     "img": car.image_url,
+                    "glb": car.glb_url,
                     "use": car.description,
                 }
                 for car in cars
@@ -325,6 +467,9 @@ def bookings(request):
             return JsonResponse({"error": "Provide a valid map link for the custom pickup."}, status=400)
     if not pickup_location or len(pickup_location) > 240:
         return JsonResponse({"error": "Choose a pickup location."}, status=400)
+    dropoff_location = str(body.get("dropoff_location", pickup_location)).strip()
+    if len(dropoff_location) > 240:
+        return JsonResponse({"error": "Drop-off location is too long."}, status=400)
     notes = str(body.get("notes", "")).strip()
     if len(notes) > 1000:
         return JsonResponse({"error": "Notes must be 1,000 characters or fewer."}, status=400)
@@ -375,6 +520,7 @@ def bookings(request):
                 rental_days=days,
                 with_driver=with_driver,
                 pickup_location=pickup_location,
+                dropoff_location=dropoff_location,
                 notes=notes,
                 daily_rate=vehicle.daily_rate,
                 driver_fee=driver_fee if with_driver else 0,

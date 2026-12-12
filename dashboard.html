@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}My Dashboard | Lakeside Car Hire{% endblock %}
+{% block extra_head %}
+<style>
+.dashboard-hero{padding:145px 0 48px;background:var(--midnight);color:white}.dashboard-hero h1{font-size:clamp(2.2rem,5vw,4rem);margin:8px 0}.dashboard-layout{display:grid;grid-template-columns:230px 1fr;gap:22px}.sidebar{border:1px solid var(--line);border-radius:8px;padding:18px;height:max-content}.sidebar a{display:block;padding:11px;border-radius:6px}.sidebar a.active{background:var(--navy);color:white}.stat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:18px}.stat{border:1px solid var(--line);border-radius:8px;padding:15px}.stat strong{display:block;font-size:1.5rem;color:var(--navy)}.booking-table{border:1px solid var(--line);border-radius:8px;overflow:hidden}.booking-row{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr auto;gap:12px;align-items:center;padding:15px;border-bottom:1px solid var(--line)}.booking-row:last-child{border-bottom:0}.pill{display:inline-block;border-radius:30px;padding:6px 9px;font-size:.76rem;background:#EDF4FF;color:#315D90}.pill.confirmed{background:#EAF7F0;color:#236843}.pill.completed{background:#EAF7F0;color:#236843}.pill.cancelled{background:#FFF0F0;color:#9B2C2C}.notification{border:1px solid var(--line);border-radius:8px;padding:14px;margin:9px 0}.profile-card{border:1px solid var(--line);border-radius:8px;padding:20px}.empty-dashboard{border:1px dashed var(--line);border-radius:8px;padding:38px;text-align:center}
+@media(max-width:980px){.stat-grid{grid-template-columns:repeat(3,1fr)}.booking-row{grid-template-columns:1fr 1fr}.booking-row>*{word-break:break-word}}@media(max-width:760px){.dashboard-layout{grid-template-columns:1fr}.sidebar{display:flex;overflow:auto}.sidebar a{white-space:nowrap}.stat-grid{grid-template-columns:1fr 1fr}}
+</style>
+{% endblock %}
+{% block content %}
+<header class="dashboard-hero"><div class="container"><div class="eyebrow" style="color:var(--gold)">Customer Dashboard</div><h1>{% if authenticated %}Welcome, {{ customer.first_name }}{% else %}Sign in to continue{% endif %}</h1></div></header>
+<main class="section"><div class="container">
+{% if authenticated %}
+<div class="dashboard-layout">
+<aside class="sidebar"><a class="active" href="#overview">Overview</a><a href="#bookings">Bookings</a><a href="#profile">Profile</a><a href="#notifications">Notifications</a><a href="{% url 'password_reset' %}">Password</a><a href="#" onclick="signOut(event)">Sign out</a></aside>
+<div id="overview">
+<div class="stat-grid">
+<article class="stat"><small>Pending</small><strong>{{ counts.pending|default:0 }}</strong></article><article class="stat"><small>Confirmed</small><strong>{{ counts.confirmed|default:0 }}</strong></article><article class="stat"><small>Processing / ready</small><strong>{{ counts.processing|default:0 }}</strong></article><article class="stat"><small>Completed</small><strong>{{ counts.completed|default:0 }}</strong></article><article class="stat"><small>Cancelled</small><strong>{{ counts.cancelled|default:0 }}</strong></article>
+</div>
+<section id="bookings"><div class="section-heading" style="margin-bottom:14px"><div><div class="eyebrow">Rental history</div><h2 style="font-size:2rem">My bookings</h2></div><a class="button button-navy" href="{% url 'fleet' %}">Book another car</a></div>
+<div class="booking-table">
+{% for booking in bookings %}
+<article class="booking-row"><div><strong>{{ booking.order_number }}</strong><div class="muted">{{ booking.vehicle.name }}</div></div><div><small class="muted">Pickup</small><div>{{ booking.pickup_at|date:"d M Y H:i" }}</div></div><div><small class="muted">Total</small><div>KSh {{ booking.total_amount }}</div></div><div><span class="pill {{ booking.status }}">{{ booking.get_status_display }}</span></div>{% if booking.status == 'pending' %}<button class="button button-outline cancel-booking" type="button" data-id="{{ booking.id }}">Cancel</button>{% else %}<a class="muted" href="{% url 'staff-order-detail' booking.id %}" hidden>View</a>{% endif %}</article>
+{% empty %}<div class="empty-dashboard"><h3>No bookings yet</h3><p class="muted">Choose a vehicle and submit your first rental request.</p><a class="button button-gold" href="{% url 'fleet' %}">Browse the fleet</a></div>{% endfor %}
+</div></section>
+<section id="profile" class="profile-card" style="margin-top:22px"><h2>Profile</h2><form id="profileForm"><div class="form-grid"><div class="field"><label>First name</label><input name="first_name" value="{{ customer.first_name }}" required></div><div class="field"><label>Last name</label><input name="last_name" value="{{ customer.last_name }}" required></div></div><div class="field"><label>Phone</label><input name="phone" value="{{ customer.phone }}" required></div><div class="field"><label>Address</label><input name="address" value="{{ customer.address }}"></div><div id="profileMessage"></div><button class="button button-navy" type="submit">Save profile</button></form></section>
+<section id="notifications" style="margin-top:22px"><h2>Notifications</h2>{% for item in notifications %}<article class="notification"><strong>{% if not item.is_read %}● {% endif %}</strong>{{ item.message }}<br><small class="muted">{{ item.created_at|date:"d M Y H:i" }}</small>{% if not item.is_read %}<button class="button button-outline mark-read" data-id="{{ item.id }}" type="button" style="float:right">Mark read</button>{% endif %}</article>{% empty %}<p class="muted">No notifications yet.</p>{% endfor %}</section>
+</div></div>
+{% else %}
+<div class="empty-dashboard"><h2>Private customer dashboard</h2><p class="muted">Sign in or create an account to view your bookings and notifications.</p><button class="button button-gold" type="button" onclick="openAuth()">Sign in / Register</button></div>
+{% endif %}
+</div></main>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+async function signOut(event){if(event)event.preventDefault();try{await lakesideApi('/api/auth/logout/',{method:'POST'});location.assign('/')}catch(e){alert(e.message)}}
+document.querySelectorAll('.cancel-booking').forEach(button=>button.addEventListener('click',async()=>{if(!confirm('Cancel this pending booking?'))return;try{await lakesideApi('/api/bookings/'+button.dataset.id+'/cancel/',{method:'POST'});location.reload()}catch(e){alert(e.message)}}));
+document.querySelectorAll('.mark-read').forEach(button=>button.addEventListener('click',async()=>{await lakesideApi('/api/notifications/'+button.dataset.id+'/read/',{method:'POST'});location.reload()}));
+const profile=document.getElementById('profileForm');if(profile)profile.addEventListener('submit',async e=>{e.preventDefault();const body={};new FormData(profile).forEach((v,k)=>body[k]=v);try{await lakesideApi('/api/auth/me/',{method:'PATCH',body:JSON.stringify(body)});const m=document.getElementById('profileMessage');m.className='status-message success';m.textContent='Profile updated.'}catch(error){const m=document.getElementById('profileMessage');m.className='status-message error';m.textContent=error.message}});
+{% if not authenticated %}openAuth('login');{% endif %}
+</script>
+{% endblock %}

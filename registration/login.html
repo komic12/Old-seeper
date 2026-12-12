@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Sign in | Lakeside{% endblock %}
+{% block content %}
+<main class="section" style="min-height:75vh;padding-top:150px"><div class="container" style="max-width:460px">
+<h1>Customer sign in</h1>
+<p class="muted">Use the Lakeside account you registered from the website.</p>
+{% if form.errors %}<div class="status-message error">Email or password is incorrect.</div>{% endif %}
+<form method="post">{% csrf_token %}<div class="field"><label for="id_username">Email</label><input id="id_username" name="username" type="email" required></div><div class="field"><label for="id_password">Password</label><input id="id_password" name="password" type="password" required></div><button class="button button-navy" type="submit">Sign in</button></form>
+<p><a href="{% url 'password_reset' %}">Reset password</a></p>
+</div></main>
+{% endblock %}

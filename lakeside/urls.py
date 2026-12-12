@@ -1,11 +1,16 @@
 from django.contrib import admin
-from django.urls import path
+from django.urls import include, path
 
 from orders import views
 
 
 urlpatterns = [
     path("", views.storefront, name="storefront"),
+    path("fleet/", views.react_app, name="fleet"),
+    path("fleet/<int:vehicle_id>/", views.react_app, name="vehicle-detail"),
+    path("auth/", views.react_app, name="auth"),
+    path("dashboard/", views.react_app, name="customer-dashboard"),
+    path("accounts/", include("django.contrib.auth.urls")),
     path("admin/", admin.site.urls),
     path("staff/", views.staff_dashboard, name="staff-dashboard"),
     path("staff/orders/<int:order_id>/", views.staff_order_detail, name="staff-order-detail"),

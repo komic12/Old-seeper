@@ -1,0 +1,101 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101B2D">
+    <title>{% block title %}Lakeside Car Hire{% endblock %}</title>
+    <meta name="description" content="{% block description %}Premium car hire in Kisumu, Kenya.{% endblock %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <style>
+        :root{--navy:#101B2D;--midnight:#080D16;--gold:#D6A84F;--white:#fff;--light:#F5F7FA;--text:#202938;--muted:#6B7585;--line:#E2E7EE}
+        *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:"DM Sans",sans-serif;color:var(--text);background:var(--white)}
+        h1,h2,h3,h4{font-family:"Manrope",sans-serif;margin-top:0}a{color:inherit;text-decoration:none}img{max-width:100%;display:block}
+        .container{width:min(1180px,calc(100% - 40px));margin:auto}.nav{position:fixed;z-index:100;top:0;left:0;width:100%;height:82px;display:flex;align-items:center;color:white;transition:.25s}
+        .nav.scrolled{height:72px;background:rgba(8,13,22,.94);backdrop-filter:blur(16px);box-shadow:0 12px 30px rgba(0,0,0,.12)}
+        .nav-inner{display:flex;align-items:center;justify-content:space-between;gap:24px}.brand{display:flex;align-items:center;gap:11px;font-family:"Manrope";font-weight:800;letter-spacing:.01em}
+        .brand-mark{width:42px;height:42px;border:1px solid rgba(214,168,79,.75);border-radius:50%;display:grid;place-items:center;color:var(--gold)}
+        .nav-links{display:flex;align-items:center;gap:28px;font-size:.92rem}.nav-links a{opacity:.86}.nav-links a:hover{opacity:1;color:var(--gold)}
+        .nav-cta{background:var(--gold)!important;color:var(--midnight)!important;border-radius:5px;padding:12px 17px;opacity:1!important;font-weight:800}
+        .menu-button{display:none;border:0;background:none;color:white;font-size:1.5rem}
+        .button{border:0;border-radius:5px;padding:14px 20px;font-weight:800;display:inline-flex;justify-content:center;align-items:center;gap:8px;cursor:pointer}
+        .button-gold{background:var(--gold);color:var(--midnight)}.button-navy{background:var(--navy);color:white}.button-outline{border:1px solid var(--line);background:white;color:var(--text)}
+        .section{padding:92px 0}.section-light{background:var(--light)}.eyebrow{color:#9A761E;text-transform:uppercase;letter-spacing:.16em;font-size:.78rem;font-weight:800}
+        .section-heading{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:34px}.section-heading h2{font-size:clamp(2rem,4vw,3.2rem);line-height:1.05;margin:10px 0 0}
+        .muted{color:var(--muted)}.status-message{border-radius:8px;padding:12px 14px;background:#EDF4FF;color:#284A75}.status-message.error{background:#FFF0F0;color:#9B2C2C}.status-message.success{background:#EDF8F1;color:#21653A}
+        .footer{background:var(--midnight);color:white;padding:70px 0 24px}.footer-grid{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:40px}.footer h3{color:var(--gold)}.footer a{display:block;color:#CCD3DC;margin:8px 0}.footer-bottom{border-top:1px solid rgba(255,255,255,.1);margin-top:46px;padding-top:22px;display:flex;justify-content:space-between;color:#929CAA;font-size:.88rem}
+        .modal{position:fixed;z-index:300;inset:0;background:rgba(8,13,22,.78);display:none;align-items:center;justify-content:center;padding:20px}.modal.open{display:flex}.modal-card{width:min(580px,100%);max-height:90vh;overflow:auto;background:white;border-radius:12px;padding:28px}.modal-head{display:flex;justify-content:space-between;align-items:start}.modal-close{border:0;background:transparent;font-size:1.8rem;cursor:pointer}
+        .auth-tabs{display:flex;gap:8px;margin:18px 0}.auth-tabs button{border:1px solid var(--line);background:white;padding:10px 14px;border-radius:5px}.auth-tabs button.active{background:var(--navy);color:white}
+        .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:7px;margin:10px 0}.field label{font-size:.86rem;font-weight:700}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:6px;padding:12px;font:inherit}
+        [hidden]{display:none!important}@media(max-width:860px){.nav-links{display:none}.nav-links.open{display:flex;position:absolute;top:72px;left:20px;right:20px;flex-direction:column;align-items:stretch;background:var(--midnight);padding:18px;border-radius:8px}.menu-button{display:block}.section-heading{display:block}.footer-grid{grid-template-columns:1fr 1fr}.form-grid{grid-template-columns:1fr}}
+        @media(max-width:560px){.container{width:min(100% - 28px,1180px)}.footer-grid{grid-template-columns:1fr}.footer-bottom{display:block}.nav{height:72px}.section{padding:64px 0}}
+        @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+<nav class="nav" id="mainNav">
+    <div class="container nav-inner">
+        <a class="brand" href="{% url 'storefront' %}"><span class="brand-mark">L</span><span>Lakeside<br><small>Car Hire</small></span></a>
+        <button class="menu-button" type="button" aria-label="Open menu" onclick="document.getElementById('navLinks').classList.toggle('open')">☰</button>
+        <div class="nav-links" id="navLinks">
+            <a href="{% url 'storefront' %}">Home</a><a href="{% url 'fleet' %}">Our Fleet</a>
+            <a href="/#about">About Us</a><a href="/#services">Services</a><a href="/#contact">Contact</a>
+            <a href="{% url 'customer-dashboard' %}" id="navAccount">Login</a>
+            <a class="nav-cta" href="{% url 'fleet' %}">Book Now</a>
+        </div>
+    </div>
+</nav>
+{% block content %}{% endblock %}
+<footer class="footer" id="contact">
+    <div class="container">
+        <div class="footer-grid">
+            <div><h3>Lakeside Car Hire</h3><p class="muted" style="color:#9EA8B5">Premium car hire and dependable travel across Kisumu and beyond.</p></div>
+            <div><h3>Explore</h3><a href="{% url 'fleet' %}">Our Fleet</a><a href="/#about">About Us</a><a href="/#services">Services</a></div>
+            <div><h3>Account</h3><a href="{% url 'customer-dashboard' %}">My Dashboard</a><a href="{% url 'password_reset' %}">Reset Password</a></div>
+            <div><h3>Contact</h3><a href="tel:+254111528563">0111 528 563</a><a href="mailto:lakesidecarhire.kisumu@gmail.com">Email Lakeside</a><a href="#">Tom Mboya Estate, Kisumu</a></div>
+        </div>
+        <div class="footer-bottom"><span>© {% now "Y" %} Lakeside Car Hire Kisumu</span><span>Premium. Reliable. Personal.</span></div>
+    </div>
+</footer>
+<div class="modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="modal-card">
+        <div class="modal-head"><h2 id="authTitle">Welcome to Lakeside</h2><button class="modal-close" type="button" aria-label="Close" onclick="closeAuth()">×</button></div>
+        <div id="authMessage"></div>
+        <div class="auth-tabs"><button id="loginTab" class="active" type="button" onclick="authTab('login')">Sign in</button><button id="registerTab" type="button" onclick="authTab('register')">Create account</button></div>
+        <form id="loginForm">
+            <div class="field"><label>Email</label><input name="email" type="email" autocomplete="email" required></div>
+            <div class="field"><label>Password</label><input name="password" type="password" autocomplete="current-password" required></div>
+            <button class="button button-navy" type="submit">Sign in</button>
+            <a class="muted" style="margin-left:12px" href="{% url 'password_reset' %}">Forgot password?</a>
+        </form>
+        <form id="registerForm" hidden>
+            <div class="form-grid">
+                <div class="field"><label>First name</label><input name="first_name" autocomplete="given-name" required></div>
+                <div class="field"><label>Last name</label><input name="last_name" autocomplete="family-name" required></div>
+            </div>
+            <div class="field"><label>Email</label><input name="email" type="email" autocomplete="email" required></div>
+            <div class="field"><label>Phone</label><input name="phone" type="tel" autocomplete="tel" required></div>
+            <div class="field"><label>Password</label><input name="password" type="password" autocomplete="new-password" minlength="8" required></div>
+            <button class="button button-navy" type="submit">Create account</button>
+        </form>
+    </div>
+</div>
+<script>
+window.addEventListener('scroll',()=>document.getElementById('mainNav').classList.toggle('scrolled',window.scrollY>24));
+const csrfToken=document.querySelector('meta[name="csrf-token"]').content;
+function openAuth(tab='login'){document.getElementById('authModal').classList.add('open');authTab(tab)}
+function closeAuth(){document.getElementById('authModal').classList.remove('open')}
+function authTab(tab){document.getElementById('loginForm').hidden=tab!=='login';document.getElementById('registerForm').hidden=tab==='login';document.getElementById('loginTab').classList.toggle('active',tab==='login');document.getElementById('registerTab').classList.toggle('active',tab==='register')}
+async function lakesideApi(url,options={}){const headers={...(options.headers||{})};if(options.body)headers['Content-Type']='application/json';if((options.method||'GET')!=='GET')headers['X-CSRFToken']=csrfToken;const response=await fetch(url,{...options,headers,credentials:'same-origin'});let data={};try{data=await response.json()}catch(e){throw new Error('Server response could not be read.')}if(!response.ok)throw new Error(data.error||'Request failed');return data}
+document.getElementById('loginForm').addEventListener('submit',async e=>{e.preventDefault();const form=new FormData(e.currentTarget);try{await lakesideApi('/api/auth/login/',{method:'POST',body:JSON.stringify({email:form.get('email'),password:form.get('password')})});location.assign('/dashboard/')}catch(error){const m=document.getElementById('authMessage');m.className='status-message error';m.textContent=error.message}});
+document.getElementById('registerForm').addEventListener('submit',async e=>{e.preventDefault();const form=new FormData(e.currentTarget);const body={};form.forEach((v,k)=>body[k]=v);try{await lakesideApi('/api/auth/register/',{method:'POST',body:JSON.stringify(body)});location.assign('/dashboard/')}catch(error){const m=document.getElementById('authMessage');m.className='status-message error';m.textContent=error.message}});
+window.addEventListener('click',e=>{if(e.target===document.getElementById('authModal'))closeAuth()});
+</script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>
