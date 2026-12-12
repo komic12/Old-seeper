@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ booking.order_number }} · Lakeside staff</title>
+    <style>
+        body{font-family:Inter,"Segoe UI",sans-serif;background:#f4f7fb;color:#17283b;margin:0}
+        main{max-width:850px;margin:30px auto;padding:0 20px}.panel{background:white;padding:24px;border:1px solid #dce4ec;border-radius:14px;margin-bottom:16px}
+        h1,h2{color:#0a2540}a{color:#087f71}.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+        label{display:block;font-weight:600;margin:12px 0 6px}input,select{width:100%;padding:11px;border:1px solid #dce4ec;border-radius:8px}
+        button,.button{display:inline-block;background:#0a2540;color:white;border:0;border-radius:8px;padding:11px 15px;margin-top:14px;text-decoration:none;cursor:pointer}
+        .success{background:#f0fdf4;padding:12px;border-radius:8px;color:#166534}.muted{color:#617185}
+        @media(max-width:600px){.row{grid-template-columns:1fr}}
+    </style>
+</head>
+<body>
+<main>
+    <p><a href="/staff/">← Staff dashboard</a></p>
+    <h1>Booking {{ booking.order_number }}</h1>
+    {% if saved %}<p class="success">Booking details saved.</p>{% endif %}
+    <section class="panel">
+        <h2>Customer and rental</h2>
+        <div class="row">
+            <div><strong>Customer</strong><p>{{ booking.customer_name }}<br>{{ booking.customer.email }}<br>{{ booking.customer_phone }}</p></div>
+            <div><strong>Vehicle</strong><p>{{ booking.vehicle.name }}<br>{{ booking.vehicle.seats }} seats</p></div>
+            <div><strong>Pickup</strong><p>{{ booking.pickup_at|date:"d M Y H:i" }}<br>{{ booking.pickup_location }}</p></div>
+            <div><strong>Return</strong><p>{{ booking.return_at|date:"d M Y H:i" }}</p></div>
+            <div><strong>Duration</strong><p>{{ booking.rental_days }} day(s) · {% if booking.with_driver %}with driver{% else %}self drive{% endif %}</p></div>
+            <div><strong>Price snapshot</strong><p>Daily rate KSh {{ booking.daily_rate }} · Driver KSh {{ booking.driver_fee }} / day<br><strong>Total KSh {{ booking.total_amount }}</strong></p></div>
+        </div>
+        <p><strong>Customer notes:</strong> {{ booking.notes|default:"None" }}</p>
+        <p><strong>Created:</strong> {{ booking.created_at|date:"d M Y H:i" }}</p>
+    </section>
+    <section class="panel">
+        <h2>Update booking</h2>
+        <form method="post">
+            {% csrf_token %}
+            <div class="row">
+                <div><label for="status">Booking status</label>
+                    <select id="status" name="status">{% for value,label in status_choices %}<option value="{{ value }}" {% if booking.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+                </div>
+                <div><label for="payment_status">Payment status</label>
+                    <select id="payment_status" name="payment_status">{% for value,label in payment_choices %}<option value="{{ value }}" {% if booking.payment_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+                </div>
+            </div>
+            <label for="reference">Manual payment reference (optional)</label>
+            <input id="reference" name="reference" maxlength="100" placeholder="Cash receipt or payment reference">
+            <p class="muted">Mark paid only after you verify receipt. No online payment is connected.</p>
+            <button type="submit">Save changes</button>
+            <a class="button" href="/staff/orders/{{ booking.id }}/receipt/" target="_blank" rel="noopener">View / print receipt</a>
+        </form>
+    </section>
+</main>
+</body>
+</html>

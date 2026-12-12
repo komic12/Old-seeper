@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lakeside Car Hire Kisumu - Premium Car Rental 24/7</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <meta name="csrf-token" content="{{ csrf_token }}">
     <style>
         :root {
             --primary: #0a2540;
@@ -27,6 +28,9 @@
         header h1 {font-size: 2.5rem; font-weight: 800; margin-bottom: 12px; line-height: 1.2;}
         header p {opacity: .9; font-size: 1.1rem; max-width: 600px; margin: 0 auto 28px;}
         .cta-btns {display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;}
+        .account-actions {display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px;}
+        .account-btn {border:1px solid rgba(255,255,255,.55);border-radius:10px;background:rgba(255,255,255,.12);color:white;padding:10px 16px;font-weight:600;cursor:pointer;}
+        .account-btn:hover {background:rgba(255,255,255,.22);}
         .btn {padding: 14px 28px; border: none; border-radius: 12px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s; font-size: 1rem;}
         .btn-whatsapp {background: var(--whatsapp); color: white; box-shadow: var(--shadow);}
         .btn-whatsapp:hover {transform: translateY(-2px); box-shadow: var(--shadow-lg);}
@@ -49,6 +53,26 @@
         
         /* Cars */
         .cars {display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 32px;}
+        .fleet-search {display:flex;gap:12px;max-width:760px;margin:0 auto 28px;}
+        .fleet-search input,.fleet-search select {min-width:0;padding:12px;border:1px solid var(--border);border-radius:10px;font-size:1rem;background:white;}
+        .fleet-search input {flex:1;}
+        .status-message {padding:12px;border-radius:10px;margin:12px 0;background:#eff6ff;color:#1e3a8a;}
+        .status-message.error {background:#fef2f2;color:#991b1b;}
+        .status-message.success {background:#f0fdf4;color:#166534;}
+        .account-modal-content {max-width:620px;max-height:90vh;overflow:auto;}
+        .account-tabs {display:flex;gap:8px;margin:18px 0;}
+        .account-tabs button,.secondary-btn {background:var(--light);color:var(--primary);border:1px solid var(--border);padding:10px 14px;border-radius:9px;cursor:pointer;}
+        .account-tabs button.active {background:var(--primary);color:white;}
+        .account-form {margin-top:16px;}
+        .account-form input {width:100%;padding:12px;border:1px solid var(--border);border-radius:9px;font-size:1rem;margin:6px 0 14px;}
+        .account-form label {font-weight:600;font-size:.92rem;}
+        .account-form button,.booking-action {background:var(--primary);color:white;border:0;border-radius:9px;padding:12px 16px;font-weight:600;cursor:pointer;}
+        .account-booking {border:1px solid var(--border);border-radius:12px;padding:14px;margin:12px 0;}
+        .account-booking h3 {color:var(--primary);margin-bottom:5px;}
+        .account-booking p {margin:3px 0;color:var(--gray);}
+        .account-booking .booking-action {margin-top:10px;background:#b91c1c;}
+        .muted {color:var(--gray);}
+        [hidden] {display:none!important;}
         .car-card {background: white; border-radius: 20px; overflow: hidden; box-shadow: var(--shadow); border: 1px solid var(--border); transition: all 0.3s;}
         .car-card:hover {transform: translateY(-6px); box-shadow: var(--shadow-lg);}
         .car-card img {width: 100%; height: 220px; object-fit: cover;}
@@ -109,6 +133,7 @@
             .form-row {grid-template-columns: 1fr;}
             .modal-content {margin: 20px; padding: 24px;}
             .radio-group {flex-direction: column;}
+            .fleet-search {flex-direction:column;}
         }
     </style>
 </head>
@@ -118,11 +143,15 @@
             <h1>Kisumu Car Hire – Premium Cars, Zero Hassle</h1>
             <p>Self-drive or chauffeur. Prado, Noah, Fielder, V8. From KSh 4,000/day. Free airport pickup at KSM, 24/7 support.</p>
             <div class="cta-btns">
-                <a href="https://wa.me/254111528563?text=Hi%20Lakeside%20Car%20Hire,%20I%20need%20a%20car%20in%20Kisumu" class="btn btn-whatsapp">
+                <a id="whatsappLink" href="https://wa.me/254111528563?text=Hi%20Lakeside%20Car%20Hire,%20I%20need%20a%20car%20in%20Kisumu" class="btn btn-whatsapp">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
                     WhatsApp Us
                 </a>
-                <a href="tel:+254111528563" class="btn btn-call">Call 0111 528 563</a>
+                <a id="businessPhoneLink" href="tel:+254111528563" class="btn btn-call">Call 0111 528 563</a>
+            </div>
+            <div class="account-actions">
+                <button class="account-btn" id="accountButton" type="button" onclick="openAccount()">Sign in / Register</button>
+                <button class="account-btn" id="bookingsButton" type="button" onclick="showMyBookings()" hidden>My bookings</button>
             </div>
         </div>
     </header>
@@ -159,8 +188,19 @@
         <div class="container">
             <h2>Our Fleet</h2>
             <p class="subtitle">Transparent pricing. No hidden fees. All rates per 24hrs.</p>
+            <div class="fleet-search">
+                <input id="fleetQuery" type="search" placeholder="Search vehicles..." aria-label="Search vehicles">
+                <select id="fleetCategory" aria-label="Filter by vehicle category">
+                    <option value="">All vehicle types</option>
+                    <option value="sedan">Sedan</option>
+                    <option value="mpv">MPV</option>
+                    <option value="suv">SUV</option>
+                    <option value="van">Van</option>
+                </select>
+            </div>
+            <div id="fleetMessage" class="status-message" hidden></div>
             <div class="cars" id="carList"></div>
-            <p style="text-align:center; margin-top:24px; font-size:0.9rem; color:var(--gray);">*With driver: +KSh 2,000/day. Fuel not included. Out of Kisumu: +KSh 50/km*</p>
+            <p style="text-align:center; margin-top:24px; font-size:0.9rem; color:var(--gray);">*With driver: +KSh <span id="driverFeeHint">2,000</span>/day. Fuel not included. Out of Kisumu: +KSh 50/km*</p>
         </div>
     </section>
 
@@ -175,8 +215,8 @@
                 </div>
                 <div class="step">
                     <div class="step-num">2</div>
-                    <h3>Confirm on WhatsApp</h3>
-                    <p>We reply in 2 mins to confirm availability + M-Pesa details.</p>
+                    <h3>Receive confirmation</h3>
+                    <p>Track confirmation and processing securely from your account.</p>
                 </div>
                 <div class="step">
                     <div class="step-num">3</div>
@@ -209,9 +249,9 @@
 
     <footer>
         <div class="container">
-            <h3>Lakeside Car Hire Kisumu</h3>
-            <p>📍 Tom Mboya Estate, Near Tumaini Supermarket</p>
-            <p>📞 <a href="tel:+254111528563">0111 528 563</a> | 📧 <a href="mailto:lakesidecarhire.kisumu@gmail.com">lakesidecarhire.kisumu@gmail.com</a></p>
+            <h3 id="businessName">Lakeside Car Hire Kisumu</h3>
+            <p>📍 <span id="businessAddress">Tom Mboya Estate, Near Tumaini Supermarket</span></p>
+            <p>📞 <a id="footerPhone" href="tel:+254111528563">0111 528 563</a> | 📧 <a id="businessEmail" href="mailto:lakesidecarhire.kisumu@gmail.com">lakesidecarhire.kisumu@gmail.com</a></p>
             <p>🕒 6am – 10pm daily, 24/7 airport pickup</p>
             <div class="footer-note">Website by KOMIC SOLUTIONS | © 2026 Lakeside Car Hire</div>
         </div>
@@ -223,16 +263,16 @@
             <span class="close" onclick="closeModal()">&times;</span>
             <h2>Book <span id="modalCarName"></span></h2>
             <form id="orderForm">
-                <input type="hidden" id="carName">
+                <input type="hidden" id="carId">
                 <input type="hidden" id="carPrice">
                 
                 <div class="form-group">
                     <label>Full Name *</label>
-                    <input type="text" id="fullName" required>
+                    <input type="text" id="fullName" readonly required>
                 </div>
                 <div class="form-group">
                     <label>Phone Number *</label>
-                    <input type="tel" id="phone" placeholder="07XX XXX XXX" required>
+                    <input type="tel" id="phone" placeholder="07XX XXX XXX" readonly required>
                 </div>
                 
                 <div class="form-row">
@@ -262,11 +302,11 @@
                     <div class="radio-group">
                         <div class="radio-option active" onclick="selectDriver(this, 'self')">
                             <input type="radio" name="driver" value="Self Drive" checked>
-                            <strong>Self Drive</strong><br><small>Save KSh 2,000/day</small>
+                            <strong>Self Drive</strong><br><small>No driver fee</small>
                         </div>
                         <div class="radio-option" onclick="selectDriver(this, 'driver')">
                             <input type="radio" name="driver" value="With Driver">
-                            <strong>With Driver</strong><br><small>+KSh 2,000/day</small>
+                            <strong>With Driver</strong><br><small>+KSh <span id="driverFeeLabel">2,000</span>/day</small>
                         </div>
                     </div>
                 </div>
@@ -294,51 +334,199 @@
                     <div class="price-total"><span>Estimated Total</span><span>KSh <span id="grandTotal">0</span></span></div>
                 </div>
 
-                <button type="submit" class="submit-btn">Send Booking to WhatsApp</button>
+                <div id="bookingMessage" class="status-message" hidden></div>
+                <button type="submit" class="submit-btn">Place booking request</button>
             </form>
         </div>
     </div>
 
-    <script>
-        const cars = [
-            {name: "Toyota Fielder", seats: 5, price: 4000, week: 25000, img: "https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?w=600&h=400&fit=crop", use: "City errands, Uber"},
-            {name: "Toyota Noah/Voxy", seats: 7, price: 6500, week: 40000, img: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=600&h=400&fit=crop", use: "Family, Sori trips"},
-            {name: "Toyota Prado TX", seats: 7, price: 12000, week: 75000, img: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=600&h=400&fit=crop", use: "NGO, weddings, VIP"},
-            {name: "Land Cruiser V8", seats: 7, price: 18000, week: 115000, img: "https://images.unsplash.com/photo-1583121274602-3e2820c69888?w=600&h=400&fit=crop", use: "VIP, gov’t, tours"},
-            {name: "Van Hiace 14-seater", seats: 14, price: 9000, week: 58000, img: "https://images.unsplash.com/photo-1570125909517-53cb21c89ff2?w=600&h=400&fit=crop", use: "Chamas, airport groups"}
-        ];
+    <div id="accountModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+        <div class="modal-content account-modal-content">
+            <button class="close" type="button" aria-label="Close" onclick="closeAccount()">&times;</button>
+            <h2 id="accountTitle">Your Lakeside account</h2>
+            <div id="authMessage" class="status-message" role="status" hidden></div>
+            <div id="signedOutPanel">
+                <div class="account-tabs">
+                    <button id="loginTab" class="active" type="button" onclick="selectAuthTab('login')">Sign in</button>
+                    <button id="registerTab" type="button" onclick="selectAuthTab('register')">Create account</button>
+                </div>
+                <form id="loginForm" class="account-form">
+                    <label for="loginEmail">Email</label>
+                    <input id="loginEmail" type="email" autocomplete="email" required>
+                    <label for="loginPassword">Password</label>
+                    <input id="loginPassword" type="password" autocomplete="current-password" required>
+                    <button type="submit">Sign in</button>
+                </form>
+                <form id="registerForm" class="account-form" hidden>
+                    <div class="form-row">
+                        <div><label for="registerFirst">First name</label><input id="registerFirst" autocomplete="given-name" required></div>
+                        <div><label for="registerLast">Last name</label><input id="registerLast" autocomplete="family-name" required></div>
+                    </div>
+                    <label for="registerEmail">Email</label>
+                    <input id="registerEmail" type="email" autocomplete="email" required>
+                    <label for="registerPhone">Phone number</label>
+                    <input id="registerPhone" type="tel" autocomplete="tel" required>
+                    <label for="registerPassword">Password</label>
+                    <input id="registerPassword" type="password" autocomplete="new-password" minlength="8" required>
+                    <button type="submit">Create account</button>
+                </form>
+            </div>
+            <div id="signedInPanel" hidden>
+                <p id="accountWelcome" class="muted"></p>
+                <form id="profileForm" class="account-form">
+                    <div class="form-row">
+                        <div><label for="profileFirst">First name</label><input id="profileFirst" required></div>
+                        <div><label for="profileLast">Last name</label><input id="profileLast" required></div>
+                    </div>
+                    <label for="profilePhone">Phone number</label>
+                    <input id="profilePhone" type="tel" required>
+                    <label for="profileAddress">Address (optional)</label>
+                    <input id="profileAddress">
+                    <button type="submit">Save profile</button>
+                </form>
+                <h3 style="margin-top:24px;color:var(--primary);">Your booking history</h3>
+                <div id="customerBookings"><p class="muted">Loading bookings...</p></div>
+                <h3 style="margin-top:24px;color:var(--primary);">Notifications</h3>
+                <div id="customerNotifications"><p class="muted">Loading notifications...</p></div>
+                <button class="secondary-btn" type="button" onclick="signOut()">Sign out</button>
+            </div>
+        </div>
+    </div>
 
+    <script>
+        let cars = [];
+        let customer = null;
+        let driverFeePerDay = 2000;
+        let pendingVehicleId = null;
+        let idempotencyKey = null;
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
         const carList = document.getElementById('carList');
-        cars.forEach(car => {
-            carList.innerHTML += `
-                <div class="car-card">
-                    <img src="${car.img}" alt="${car.name}">
+
+        function escapeHtml(value) {
+            return String(value).replace(/[&<>"']/g, char => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[char]);
+        }
+
+        function setMessage(id, text, kind) {
+            const element = document.getElementById(id);
+            element.textContent = text || '';
+            element.className = `status-message${kind ? ` ${kind}` : ''}`;
+            element.hidden = !text;
+        }
+
+        function applyBusinessInfo(business) {
+            if (!business) return;
+            document.getElementById('businessName').textContent = business.name;
+            document.getElementById('businessAddress').textContent = business.address;
+            document.getElementById('businessEmail').textContent = business.email;
+            document.getElementById('businessEmail').href = `mailto:${business.email}`;
+            const digits = business.phone.replace(/\D/g, '');
+            const internationalPhone = digits.startsWith('0') ? `+254${digits.slice(1)}` : `+${digits}`;
+            document.getElementById('footerPhone').textContent = business.phone;
+            document.getElementById('footerPhone').href = `tel:${internationalPhone}`;
+            document.getElementById('businessPhoneLink').textContent = `Call ${business.phone}`;
+            document.getElementById('businessPhoneLink').href = `tel:${internationalPhone}`;
+            document.getElementById('whatsappLink').href = `https://wa.me/${internationalPhone.replace('+', '')}?text=Hi%20Lakeside%20Car%20Hire`;
+        }
+
+        async function api(url, options) {
+            const settings = options || {};
+            const method = settings.method || 'GET';
+            const headers = Object.assign({}, settings.headers || {});
+            if (settings.body) headers['Content-Type'] = 'application/json';
+            if (method !== 'GET' && method !== 'HEAD') headers['X-CSRFToken'] = csrfToken;
+            const response = await fetch(url, Object.assign({}, settings, {
+                method, headers, credentials: 'same-origin'
+            }));
+            let result;
+            try {
+                result = await response.json();
+            } catch (_) {
+                throw new Error('The server returned an unreadable response. Please try again.');
+            }
+            if (!response.ok) throw new Error(result.error || 'The request could not be completed.');
+            return result;
+        }
+
+        function renderCars() {
+            if (!cars.length) {
+                carList.innerHTML = '<p class="status-message">No vehicles match your search. Try another filter.</p>';
+                return;
+            }
+            carList.innerHTML = cars.map(car => `
+                <article class="car-card">
+                    <img src="${escapeHtml(car.img)}" alt="${escapeHtml(car.name)}" loading="lazy">
                     <div class="car-info">
-                        <h3>${car.name}</h3>
+                        <h3>${escapeHtml(car.name)}</h3>
                         <div class="car-meta">
                             <span class="badge">${car.seats} Seater</span>
-                            <span class="badge">${car.use}</span>
+                            <span class="badge">${escapeHtml(car.category)}</span>
+                            <span class="badge">${escapeHtml(car.use)}</span>
                         </div>
-                        <div class="car-price">KSh ${car.price.toLocaleString()} <span>/ day</span></div>
-                        <div class="car-meta">KSh ${car.week.toLocaleString()} / week</div>
-                        <button class="order-btn" onclick="openModal('${car.name}', ${car.price})">Book Now</button>
+                        <div class="car-price">KSh ${Number(car.price).toLocaleString()} <span>/ day</span></div>
+                        <div class="car-meta">KSh ${Number(car.week).toLocaleString()} / week</div>
+                        <button class="order-btn" type="button" data-car-id="${car.id}">Book Now</button>
                     </div>
-                </div>
-            `;
-        });
+                </article>`).join('');
+            carList.querySelectorAll('[data-car-id]').forEach(button => {
+                button.addEventListener('click', () => openModal(Number(button.dataset.carId)));
+            });
+        }
 
-        function openModal(carName, carPrice) {
-            document.getElementById('modalCarName').innerText = carName;
-            document.getElementById('carName').value = carName;
-            document.getElementById('carPrice').value = carPrice;
+        async function loadCars() {
+            const params = new URLSearchParams();
+            const query = document.getElementById('fleetQuery').value.trim();
+            const category = document.getElementById('fleetCategory').value;
+            if (query) params.set('q', query);
+            if (category) params.set('category', category);
+            setMessage('fleetMessage', 'Loading available vehicles...');
+            try {
+                const result = await api(`/api/cars/?${params.toString()}`);
+                cars = result.cars;
+                driverFeePerDay = result.driver_fee_per_day;
+                applyBusinessInfo(result.business);
+                document.getElementById('driverFeeHint').textContent = Number(driverFeePerDay).toLocaleString();
+                document.getElementById('driverFeeLabel').textContent = Number(driverFeePerDay).toLocaleString();
+                setMessage('fleetMessage', '');
+                renderCars();
+            } catch (error) {
+                setMessage('fleetMessage', error.message, 'error');
+            }
+        }
+
+        function localDate(date) {
+            return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+        }
+
+        function openModal(vehicleId) {
+            const vehicle = cars.find(car => car.id === vehicleId);
+            if (!vehicle) return;
+            if (!customer) {
+                pendingVehicleId = vehicleId;
+                openAccount('login');
+                setMessage('authMessage', 'Sign in or create an account to request a booking.');
+                return;
+            }
+            document.getElementById('modalCarName').textContent = vehicle.name;
+            document.getElementById('carId').value = vehicle.id;
+            document.getElementById('carPrice').value = vehicle.price;
+            document.getElementById('fullName').value = `${customer.first_name} ${customer.last_name}`.trim();
+            document.getElementById('phone').value = customer.phone;
             document.getElementById('orderModal').style.display = 'block';
-            const today = new Date().toISOString().split('T')[0];
-            document.getElementById('pickupDate').min = today;
-            document.getElementById('returnDate').min = today;
-            document.getElementById('pickupDate').value = today;
-            document.getElementById('returnDate').value = today;
-            document.getElementById('pickupTime').value = '09:00';
-            document.getElementById('returnTime').value = '09:00';
+            const now = new Date();
+            now.setMinutes(0, 0, 0);
+            now.setHours(now.getHours() + 1);
+            const tomorrow = new Date(now);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            document.getElementById('pickupDate').min = localDate(new Date());
+            document.getElementById('returnDate').min = localDate(new Date());
+            document.getElementById('pickupDate').value = localDate(now);
+            document.getElementById('returnDate').value = localDate(tomorrow);
+            document.getElementById('pickupTime').value = `${String(now.getHours()).padStart(2, '0')}:00`;
+            document.getElementById('returnTime').value = `${String(now.getHours()).padStart(2, '0')}:00`;
+            idempotencyKey = crypto.randomUUID();
+            setMessage('bookingMessage', '');
             calcPrice();
         }
 
@@ -353,95 +541,297 @@
             });
         }
 
-        function selectDriver(el, type) {
-            document.querySelectorAll('.radio-option').forEach(opt => opt.classList.remove('active'));
-            el.classList.add('active');
-            el.querySelector('input').checked = true;
+        function selectDriver(element) {
+            document.querySelectorAll('.radio-option').forEach(option => option.classList.remove('active'));
+            element.classList.add('active');
+            element.querySelector('input').checked = true;
             calcPrice();
         }
 
         function toggleMapBtn() {
-            const type = document.getElementById('pickupType').value;
-            document.getElementById('mapBtn').style.display = type === 'Custom Location' ? 'block' : 'none';
-            document.getElementById('customLocation').style.display = type === 'Custom Location' ? 'block' : 'none';
+            const isCustom = document.getElementById('pickupType').value === 'Custom Location';
+            document.getElementById('mapBtn').style.display = isCustom ? 'block' : 'none';
+            document.getElementById('customLocation').style.display = isCustom ? 'block' : 'none';
         }
 
         function openMap() {
-            window.open('https://www.google.com/maps', '_blank');
-            alert('1. Pin your exact location\n2. Click "Share" → "Copy link"\n3. Paste link below');
+            window.open('https://www.google.com/maps', '_blank', 'noopener');
+            alert('1. Pin your exact location\n2. Click "Share" → "Copy link"\n3. Paste the link below');
         }
 
         function calcPrice() {
-            const carPrice = parseInt(document.getElementById('carPrice').value) || 0;
+            const carPrice = Number(document.getElementById('carPrice').value) || 0;
             const pickupDate = document.getElementById('pickupDate').value;
             const returnDate = document.getElementById('returnDate').value;
             const pickupTime = document.getElementById('pickupTime').value;
             const returnTime = document.getElementById('returnTime').value;
-            const withDriver = document.querySelector('input[name="driver"]:checked').value.includes('Driver');
-            
+            const withDriver = document.querySelector('input[name="driver"]:checked').value === 'With Driver';
             if (!pickupDate || !returnDate || !pickupTime || !returnTime) return;
-            
             const start = new Date(`${pickupDate}T${pickupTime}`);
             const end = new Date(`${returnDate}T${returnTime}`);
-            const diffMs = end - start;
-            const days = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
-            
+            const days = Math.ceil((end - start) / 86400000);
             if (days < 1) {
                 document.getElementById('priceSummary').style.display = 'none';
                 return;
             }
-            
             const carTotal = carPrice * days;
-            const driverTotal = withDriver ? 2000 * days : 0;
-            const grandTotal = carTotal + driverTotal;
-            
-            document.getElementById('dayCount').innerText = days;
-            document.getElementById('carTotal').innerText = carTotal.toLocaleString();
-            document.getElementById('driverTotal').innerText = driverTotal.toLocaleString();
-            document.getElementById('grandTotal').innerText = grandTotal.toLocaleString();
+            const driverTotal = withDriver ? driverFeePerDay * days : 0;
+            document.getElementById('dayCount').textContent = days;
+            document.getElementById('carTotal').textContent = carTotal.toLocaleString();
+            document.getElementById('driverTotal').textContent = driverTotal.toLocaleString();
+            document.getElementById('grandTotal').textContent = (carTotal + driverTotal).toLocaleString();
             document.getElementById('driverRow').style.display = withDriver ? 'flex' : 'none';
             document.getElementById('priceSummary').style.display = 'block';
         }
 
-        document.getElementById('orderForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const carName = document.getElementById('carName').value;
-            const fullName = document.getElementById('fullName').value;
-            const phone = document.getElementById('phone').value;
-            const pickupDate = document.getElementById('pickupDate').value;
-            const pickupTime = document.getElementById('pickupTime').value;
-            const returnDate = document.getElementById('returnDate').value;
-            const returnTime = document.getElementById('returnTime').value;
-            const driver = document.querySelector('input[name="driver"]:checked').value;
-            const pickupType = document.getElementById('pickupType').value;
-            const customLocation = document.getElementById('customLocation').value;
-            const notes = document.getElementById('notes').value;
-            const grandTotal = document.getElementById('grandTotal').innerText;
-            const dayCount = document.getElementById('dayCount').innerText;
+        function openAccount(tab) {
+            document.getElementById('accountModal').style.display = 'block';
+            if (!customer) selectAuthTab(tab || 'login');
+            else {
+                loadBookings();
+                loadNotifications();
+            }
+        }
 
-            let pickupDetails = pickupType;
-            if (pickupType === 'Custom Location') pickupDetails = customLocation || 'Client to share pin';
+        function closeAccount() {
+            document.getElementById('accountModal').style.display = 'none';
+        }
 
-            const message = `*NEW CAR HIRE BOOKING*%0A%0A` +
-                `*Car:* ${carName}%0A` +
-                `*Client:* ${fullName}%0A` +
-                `*Phone:* ${phone}%0A` +
-                `*Pickup:* ${pickupDate} at ${pickupTime}%0A` +
-                `*Return:* ${returnDate} at ${returnTime}%0A` +
-                `*Duration:* ${dayCount} day(s)%0A` +
-                `*Driver:* ${driver}%0A` +
-                `*Pickup Point:* ${pickupDetails}%0A` +
-                `*Est. Total:* KSh ${grandTotal}%0A` +
-                `*Notes:* ${notes || 'None'}%0A%0A` +
-                `_Sent from lakesidecarhire.co.ke_`;
+        function selectAuthTab(tab) {
+            const isLogin = tab === 'login';
+            document.getElementById('loginForm').hidden = !isLogin;
+            document.getElementById('registerForm').hidden = isLogin;
+            document.getElementById('loginTab').classList.toggle('active', isLogin);
+            document.getElementById('registerTab').classList.toggle('active', !isLogin);
+            setMessage('authMessage', '');
+        }
 
-            window.open(`https://wa.me/254111528563?text=${message}`, '_blank');
-            closeModal();
+        function showCustomer(customerData) {
+            customer = customerData;
+            document.getElementById('signedOutPanel').hidden = Boolean(customer);
+            document.getElementById('signedInPanel').hidden = !customer;
+            document.getElementById('bookingsButton').hidden = !customer;
+            document.getElementById('accountButton').textContent = customer
+                ? `Hi, ${customer.first_name}` : 'Sign in / Register';
+            if (customer) {
+                document.getElementById('accountWelcome').textContent = customer.email;
+                document.getElementById('profileFirst').value = customer.first_name;
+                document.getElementById('profileLast').value = customer.last_name;
+                document.getElementById('profilePhone').value = customer.phone;
+                document.getElementById('profileAddress').value = customer.address || '';
+            }
+        }
+
+        async function loadCustomer() {
+            try {
+                const result = await api('/api/auth/me/');
+                showCustomer(result.customer);
+            } catch (error) {
+                if (error.message !== 'Please sign in to continue.') setMessage('fleetMessage', error.message, 'error');
+                showCustomer(null);
+            }
+        }
+
+        async function loadBookings() {
+            const container = document.getElementById('customerBookings');
+            container.innerHTML = '<p class="muted">Loading bookings...</p>';
+            try {
+                const result = await api('/api/bookings/');
+                if (!result.bookings.length) {
+                    container.innerHTML = '<p class="muted">You have no bookings yet.</p>';
+                    return;
+                }
+                container.innerHTML = result.bookings.map(booking => `
+                    <article class="account-booking">
+                        <h3>${escapeHtml(booking.order_number)} · ${escapeHtml(booking.vehicle)}</h3>
+                        <p>${new Date(booking.pickup_at).toLocaleString()} – ${new Date(booking.return_at).toLocaleString()}</p>
+                        <p>${booking.rental_days} day(s) · KSh ${Number(booking.total_amount).toLocaleString()}</p>
+                        <p>Status: ${escapeHtml(booking.status_label)} · Payment: ${escapeHtml(booking.payment_status_label)}</p>
+                        ${booking.status === 'pending' ? `<button class="booking-action" type="button" data-cancel-id="${booking.id}">Cancel request</button>` : ''}
+                    </article>`).join('');
+                container.querySelectorAll('[data-cancel-id]').forEach(button => {
+                    button.addEventListener('click', () => cancelBooking(Number(button.dataset.cancelId)));
+                });
+            } catch (error) {
+                container.innerHTML = `<p class="status-message error">${escapeHtml(error.message)}</p>`;
+            }
+        }
+
+        async function loadNotifications() {
+            const container = document.getElementById('customerNotifications');
+            try {
+                const result = await api('/api/notifications/');
+                if (!result.notifications.length) {
+                    container.innerHTML = '<p class="muted">No notifications yet.</p>';
+                    return;
+                }
+                container.innerHTML = result.notifications.map(item => `
+                    <article class="account-booking">
+                        <p>${escapeHtml(item.message)}</p>
+                        <p>${new Date(item.created_at).toLocaleString()}</p>
+                        ${item.is_read ? '<span class="muted">Read</span>' : `<button class="secondary-btn" type="button" data-read-id="${item.id}">Mark as read</button>`}
+                    </article>`).join('');
+                container.querySelectorAll('[data-read-id]').forEach(button => {
+                    button.addEventListener('click', async () => {
+                        try {
+                            await api(`/api/notifications/${button.dataset.readId}/read/`, {method: 'POST'});
+                            loadNotifications();
+                        } catch (error) {
+                            setMessage('authMessage', error.message, 'error');
+                        }
+                    });
+                });
+            } catch (error) {
+                container.innerHTML = `<p class="status-message error">${escapeHtml(error.message)}</p>`;
+            }
+        }
+
+        async function cancelBooking(id) {
+            if (!confirm('Cancel this pending booking request?')) return;
+            try {
+                await api(`/api/bookings/${id}/cancel/`, {method: 'POST'});
+                await loadBookings();
+            } catch (error) {
+                alert(error.message);
+            }
+        }
+
+        function showMyBookings() {
+            openAccount();
+            if (customer) loadBookings();
+        }
+
+        function handleAuthSuccess(data) {
+            showCustomer(data.customer);
+            setMessage('authMessage', 'You are signed in.', 'success');
+            if (pendingVehicleId !== null) {
+                const vehicleId = pendingVehicleId;
+                pendingVehicleId = null;
+                closeAccount();
+                openModal(vehicleId);
+            } else {
+                loadBookings();
+                loadNotifications();
+            }
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async event => {
+            event.preventDefault();
+            try {
+                const result = await api('/api/auth/login/', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        email: document.getElementById('loginEmail').value,
+                        password: document.getElementById('loginPassword').value
+                    })
+                });
+                handleAuthSuccess(result);
+            } catch (error) {
+                setMessage('authMessage', error.message, 'error');
+            }
         });
 
-        window.onclick = function(event) {
-            if (event.target == document.getElementById('orderModal')) closeModal();
+        document.getElementById('registerForm').addEventListener('submit', async event => {
+            event.preventDefault();
+            try {
+                const result = await api('/api/auth/register/', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        first_name: document.getElementById('registerFirst').value,
+                        last_name: document.getElementById('registerLast').value,
+                        email: document.getElementById('registerEmail').value,
+                        phone: document.getElementById('registerPhone').value,
+                        password: document.getElementById('registerPassword').value
+                    })
+                });
+                handleAuthSuccess(result);
+            } catch (error) {
+                setMessage('authMessage', error.message, 'error');
+            }
+        });
+
+        document.getElementById('profileForm').addEventListener('submit', async event => {
+            event.preventDefault();
+            try {
+                const result = await api('/api/auth/me/', {
+                    method: 'PATCH',
+                    body: JSON.stringify({
+                        first_name: document.getElementById('profileFirst').value,
+                        last_name: document.getElementById('profileLast').value,
+                        phone: document.getElementById('profilePhone').value,
+                        address: document.getElementById('profileAddress').value
+                    })
+                });
+                showCustomer(result.customer);
+                setMessage('authMessage', 'Profile saved.', 'success');
+            } catch (error) {
+                setMessage('authMessage', error.message, 'error');
+            }
+        });
+
+        async function signOut() {
+            try {
+                await api('/api/auth/logout/', {method: 'POST'});
+                showCustomer(null);
+                closeAccount();
+            } catch (error) {
+                setMessage('authMessage', error.message, 'error');
+            }
         }
+
+        document.getElementById('orderForm').addEventListener('submit', async event => {
+            event.preventDefault();
+            const submit = event.submitter || document.querySelector('#orderForm [type="submit"]');
+            submit.disabled = true;
+            setMessage('bookingMessage', 'Submitting your booking request...');
+            try {
+                const result = await api('/api/bookings/', {
+                    method: 'POST',
+                    headers: {'Idempotency-Key': idempotencyKey},
+                    body: JSON.stringify({
+                        vehicle_id: Number(document.getElementById('carId').value),
+                        pickup_date: document.getElementById('pickupDate').value,
+                        pickup_time: document.getElementById('pickupTime').value,
+                        return_date: document.getElementById('returnDate').value,
+                        return_time: document.getElementById('returnTime').value,
+                        with_driver: document.querySelector('input[name="driver"]:checked').value === 'With Driver',
+                        pickup_location: document.getElementById('pickupType').value,
+                        custom_location: document.getElementById('customLocation').value,
+                        notes: document.getElementById('notes').value
+                    })
+                });
+                const orderNumber = result.booking.order_number;
+                idempotencyKey = null;
+                closeModal();
+                openAccount();
+                setMessage('authMessage', `Booking ${orderNumber} received. Payment has not been confirmed; staff will contact you.`, 'success');
+                await loadBookings();
+                await loadNotifications();
+            } catch (error) {
+                setMessage('bookingMessage', error.message, 'error');
+            } finally {
+                submit.disabled = false;
+            }
+        });
+
+        document.querySelectorAll('input[name="driver"]').forEach(input => {
+            input.closest('.radio-option').addEventListener('click', event => selectDriver(event.currentTarget));
+        });
+        ['pickupDate', 'pickupTime', 'returnDate', 'returnTime'].forEach(id => {
+            document.getElementById(id).addEventListener('change', calcPrice);
+        });
+        document.getElementById('fleetQuery').addEventListener('input', () => {
+            clearTimeout(window.fleetSearchTimer);
+            window.fleetSearchTimer = setTimeout(loadCars, 250);
+        });
+        document.getElementById('fleetCategory').addEventListener('change', loadCars);
+        window.addEventListener('click', event => {
+            if (event.target === document.getElementById('orderModal')) closeModal();
+            if (event.target === document.getElementById('accountModal')) closeAccount();
+        });
+
+        loadCars();
+        loadCustomer();
     </script>
 </body>
 </html>
