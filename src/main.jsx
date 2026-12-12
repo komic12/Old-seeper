@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  BrowserRouter,
+  HashRouter,
   Link,
   NavLink,
   Route,
@@ -414,7 +414,7 @@ function App() {
   }, []);
   if (!ready) return <div className="app-loading"><div className="loader" /><p>Loading Lakeside...</p></div>;
   return (
-    <BrowserRouter>
+    <HashRouter>
       <Header customer={customer} />
       <Routes>
         <Route path="/" element={<Home customer={customer} />} />
@@ -425,8 +425,9 @@ function App() {
         <Route path="*" element={<main className="auth-main"><div className="auth-card"><h1>Page not found</h1><Link className="button navy" to="/">Return home</Link></div></main>} />
       </Routes>
       <Footer />
-    </BrowserRouter>
+    </HashRouter>
   );
 }
 
 createRoot(document.getElementById("root")).render(<React.StrictMode><App /></React.StrictMode>);
+
