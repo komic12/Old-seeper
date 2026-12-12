@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   HashRouter,
@@ -10,6 +10,14 @@ import {
   useParams,
 } from "react-router-dom";
 import "./styles.css";
+const carImageUrl = (image) => {
+  if (!image) return "";
+  if (import.meta.env.BASE_URL === "/Old-seeper/") {
+    const filename = String(image).split("/").pop();
+    return `${import.meta.env.BASE_URL}cars/${filename}`;
+  }
+  return image;
+};
 
 const getCookie = (name) =>
   document.cookie
@@ -97,7 +105,7 @@ function Home({ customer }) {
     <main>
       <section className="hero">
         <div className="hero-media" aria-hidden="true">
-          {cars[2] ? <img src={cars[2].img} alt="" /> : null}
+          {cars[2] ? <img src={carImageUrl(cars[2].img)} alt="" /> : null}
         </div>
         <div className="container hero-content">
           <p className="eyebrow">Premium Car Hire · Kisumu</p>
@@ -153,7 +161,7 @@ function VehicleCard({ car }) {
   return (
     <article className="vehicle-card">
       <Link to={`/fleet/${car.id}`}>
-        <div className="vehicle-media"><img src={car.img} alt={car.name} loading="lazy" /><span>{car.category}</span></div>
+        <div className="vehicle-media"><img src={carImageUrl(car.img)} alt={car.name} loading="lazy" /><span>{car.category}</span></div>
         <div className="vehicle-body"><p className="eyebrow">{car.manufacturer || "Toyota"}</p><h3>{car.name}</h3><p>{car.use}</p><div className="vehicle-specs"><span>{car.seats} seats</span><span>{car.transmission}</span><span>{car.fuel}</span></div><div className="vehicle-price"><strong>{money(car.price)}</strong><small>/ day</small></div></div>
       </Link>
     </article>
@@ -312,7 +320,7 @@ function VehicleDetail({ customer, onCustomer }) {
       <header className="detail-hero"><div className="container"><p><Link to="/">Home</Link> / <Link to="/fleet">Fleet</Link> / {car.name}</p></div></header>
       <section className="section"><div className="container detail-grid">
         <div>
-          <div className="detail-gallery"><img src={car.img} alt={`Real ${car.name} vehicle`} /><span>Vehicle photograph</span></div>
+          <div className="detail-gallery"><img src={carImageUrl(car.img)} alt={`Real ${car.name} vehicle`} /><span>Vehicle photograph</span></div>
           <article className="vehicle-description"><p className="eyebrow">{car.category} · {car.manufacturer}</p><h2>{car.name}</h2><p>{car.use}. Specifications and availability are supplied from the Lakeside fleet database.</p><div className="feature-list"><span>{car.seats} seats</span><span>{car.transmission}</span><span>{car.fuel}</span><span>{money(car.week)} / week</span></div></article>
         </div>
         <aside className="booking-card"><p className="eyebrow">Daily rental</p><div className="daily">{money(car.price)}</div><small>/ 24 hours</small>
@@ -430,4 +438,5 @@ function App() {
 }
 
 createRoot(document.getElementById("root")).render(<React.StrictMode><App /></React.StrictMode>);
+
 
